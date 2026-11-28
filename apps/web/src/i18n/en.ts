@@ -41,6 +41,16 @@ export const en: Dictionary = {
     onChainOnly: 'All amounts, statuses and turns are read directly from on-chain accounts.',
     complementaryData: 'Complementary index data; the financial source of truth is on-chain.',
     empty: 'Nothing here yet',
+    pageNotFound: 'Page not found',
+  },
+  status: {
+    Created: 'Created',
+    Filling: 'Filling',
+    Ready: 'Ready',
+    Active: 'Active',
+    PayoutReady: 'Payout ready',
+    Completed: 'Completed',
+    Cancelled: 'Cancelled',
   },
   nav: {
     home: 'Home',
@@ -54,6 +64,8 @@ export const en: Dictionary = {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     language: 'Language',
+    mainNavigation: 'Main navigation',
+    mobileNavigation: 'Mobile navigation',
   },
   landing: {
     heroKicker: 'COLLECTIVE SAVINGS ON SOLANA',

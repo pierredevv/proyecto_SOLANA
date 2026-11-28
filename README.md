@@ -130,7 +130,16 @@ pnpm --filter @pasanaku/api test
 
 Resultado ejecutado: **17 passed, 0 failed** con mocks, una transacción unsigned real construida
 contra RPC de Devnet, decodificación real de cuentas con el IDL generado y smoke tests HTTP de las
-rutas auxiliares. Con credenciales reales en `.env` también se verificó:
+rutas auxiliares. La auditoría i18n de la web se documenta en `docs/i18n-audit.md`:
+
+```bash
+pnpm --filter @pasanaku/web typecheck
+pnpm --filter @pasanaku/web test
+```
+
+Resultado ejecutado: **6 passed, 0 failed**; paridad es/en (314 claves por idioma), español por
+defecto y etiquetas de los 7 estados on-chain traducidas. Con credenciales reales en `.env` también
+se verificó:
 
 - `POST /api/agent/parse` con Groq → **200**; grupo de 5 personas, aporte 20, frecuencia mensual,
   posición 3, pozo 100 y 5 rondas derivados en backend.

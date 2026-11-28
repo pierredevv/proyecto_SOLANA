@@ -14,6 +14,7 @@ import {
   isLocale,
   translate,
   type Locale,
+  type TranslationKey,
   type TranslateVars,
 } from '../i18n';
 
@@ -22,7 +23,7 @@ const STORAGE_KEY = 'pasanaku.locale';
 type I18nContextValue = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string, vars?: TranslateVars) => string;
+  t: (key: TranslationKey, vars?: TranslateVars) => string;
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);

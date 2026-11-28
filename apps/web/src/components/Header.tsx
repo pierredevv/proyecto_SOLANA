@@ -42,7 +42,7 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={t('nav.mainNavigation')}>
           {LINKS.map((link) => {
             const active = link.to === '/' ? path === '/' : path.startsWith(link.to);
             return (
@@ -104,7 +104,7 @@ export function Header() {
       </div>
 
       {menuOpen ? (
-        <nav className="border-t border-line bg-white px-4 py-3 lg:hidden" aria-label="Mobile navigation">
+        <nav className="border-t border-line bg-white px-4 py-3 lg:hidden" aria-label={t('nav.mobileNavigation')}>
           <div className="grid gap-1">
             {LINKS.map((link) => (
               <Link
