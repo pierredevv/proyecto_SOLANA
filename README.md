@@ -34,6 +34,7 @@ delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
 | Frontend | Implementado; `typecheck` y `build` verificados |
 | Backend | Auxiliar, sin autoridad financiera; `typecheck` y `build` verificados |
 | Devnet | Deploy y demo pendientes de financiamiento del deployer |
+| AI / Firecrawl | Implementado y verificado con credenciales reales en PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend) y [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend); pendiente de merge en `main` |
 
 ## Instalación
 
@@ -75,6 +76,72 @@ finalización, cancelación/reembolsos y bloqueo de retiro directo desde la bóv
 
 3 participantes · 10 tokens de prueba por ronda · 3 rondas · 30 tokens por pago · 90 tokens
 movilizados. Orden: Ana → Carlos → María. Ver `docs/demo-flow.md`.
+
+## PASANAKU AI y PASANAKU Intelligence
+
+Tres capacidades forman un solo producto: el protocolo on-chain guardian de las reglas, un asistente
+que ayuda a interactuar con esas reglas y Firecrawl que convierte acuerdos externos en configuraciones
+estructuradas. El protocolo y las transacciones verificables siguen siendo la prioridad; AI y
+Firecrawl no sustituyen ni simulan el estado on-chain.
+
+### Configuración (credenciales solo en backend)
+
+Añadir a `.env` en la raíz, nunca al frontend:
+
+```bash
+GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_API_URL=https://api.groq.com/openai/v1
+FIRECRAWL_API_KEY=
+FIRECRAWL_API_URL=https://api.firecrawl.dev/v2
+```
+
+Sin keys los endpoints responden `503` con un mensaje claro. La interfaz no recibe credenciales.
+
+### Endpoints
+
+| Endpoint | Función |
+|---|---|
+| `POST /api/agent/parse` | Lenguaje natural → configuración validada |
+| `POST /api/agent/from-source` | URL pública → Firecrawl → texto no confiable → JSON validado |
+| `POST /api/agent/plan` | Configuración validada → transacción `initialize_group` **sin firmar** + efectos |
+
+El backend revalida cada campo del modelo contra las reglas del protocolo, calcula aportes, pozo por
+ronda y número de rondas con valores validados, y deriva las PDAs desde el IDL. La wallet del usuario
+es el `feePayer` y `requiresExplicitConfirmation: true`: el backend nunca firma ni mueve fondos.
+
+### Flujo en la interfaz
+
+`Asistente IA` en la navegación → pedido o URL → propuesta editable → revisión de efectos →
+confirmación explícita → firma en la wallet. Ver `docs/demo-flow.md`.
+
+### Pruebas y estado real
+
+```bash
+pnpm --filter @pasanaku/api test
+```
+
+Resultado ejecutado: **7 passed, 0 failed** con mocks y una transacción unsigned real construida
+contra RPC de Devnet. Con credenciales reales en `.env` también se verificó:
+
+- `POST /api/agent/parse` con Groq → **200**; grupo de 5 personas, aporte 20, frecuencia mensual,
+  posición 3, pozo 100 y 5 rondas derivados en backend.
+- MCP de Firecrawl conectado: búsqueda de noticias de IA → 5 resultados; scrape del primer
+  resultado (RFI) → 200 y 13.758 caracteres de markdown.
+- La cuenta de Groq no tiene `llama-3.3-70b-versatile`; en `.env` se usa
+  `GROQ_MODEL=openai/gpt-oss-120b`, comprobado con JSON mode.
+
+El parse real primero devolvió 422 porque `PASANAKU_TEST_MINT` está vacío: el mint de prueba aún no
+se creó (Devnet sigue bloqueado). Para la prueba se usó un mint público temporal y `.env` fue
+restaurado; **no se afirma que exista el mint demo**. Tampoco se ha probado aún la extracción de un
+acuerdo público real ni la lectura de estado on-chain de un grupo (issue
+[#10](https://github.com/pierredevv/proyecto_SOLANA/issues/10)).
+
+### Tracks de hackathon
+
+Los tracks objetivo se documentan en `AGENTS.md`, sección 9. No asumir que los premios son
+acumulables ni afirmar elegibilidad sin verificar las reglas oficiales. No presentar documentos
+externos como legalmente verificados.
 
 ## Seguridad
 
