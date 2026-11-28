@@ -21,6 +21,7 @@ No cambiar este estado a “deployed”, “confirmed” o “tested” sin evid
 | Typecheck / build | Verificados en `shared`, `web` y `api` |
 | Devnet | **Deploy y demo pendientes**: el deployer tiene 0 SOL y el faucet devolvió rate limit |
 | Supabase | **Omitido por decisión del usuario**: no reutilizar el proyecto de tickets del MCP |
+| AI / Firecrawl | **Pendiente de implementar**: proveedor AI decidido (Groq) y credencial Firecrawl confirmada; ver `PAS-08` a `PAS-11` |
 | Commit inicial | `be8e1b2` — `feat: initial PASANAKU monorepo` |
 
 Program ID: `6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`
@@ -80,6 +81,10 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 | `PAS-05` | Auditoría i18n español/inglés; español por defecto; claves faltantes | `@velizjhamil` | TODO | DoD: `pnpm typecheck` + `pnpm build` y capturas/esquema de flujo |
 | `PAS-06` | Estados de error de Wallet Adapter y banner “token de prueba, no USDC oficial” | `@velizjhamil` | TODO | DoD: mensajes claros en es/en y sin fraude visual |
 | `PAS-07` | Checklist manual de demo UAGRM en navegador con firmas visibles | `@velizjhamil` | TODO | Depende de `PAS-01` para Devnet; puede ensayarse local |
+| `PAS-08` | PASANAKU AI (backend): parsear lenguaje natural con Groq, extraer configuración, validar reglas y preparar instrucciones **unsigned** | `@zzzRaxx` | TODO | Requiere `GROQ_API_KEY` en `.env`. Incluye placeholders en la sección backend de `.env.example`. DoD: acepta config válida, rechaza inválida, nunca firma ni expone la key |
+| `PAS-09` | PASANAKU Intelligence (backend): integrar Firecrawl (scrape/extract), normalizar acuerdo → JSON validado | `@zzzRaxx` | TODO | Requiere `FIRECRAWL_API_KEY` en `.env`. DoD: extracción real de URL pública + revisión humana antes de crear grupo; input tratado como no confiable |
+| `PAS-10` | UI de AI + Firecrawl: chat de configuración, vista previa/editable del JSON y confirmación explícita antes de firmar | `@velizjhamil` | TODO | Depende de `PAS-08`/`PAS-09`. DoD: textos es/en, sin credenciales en frontend, firma nunca automática |
+| `PAS-11` | Documentar integraciones Groq/Firecrawl en `README.md` (narrativa, seguridad y comandos) | `@pierredevv` | TODO | DoD: sin claims de premios acumulables ni de verificación legal; credenciales solo backend |
 
 ---
 
@@ -96,8 +101,12 @@ feature/sara/supabase-rls
 feature/sara/api-smoke
 feature/jhamil/i18n-audit
 feature/jhamil/wallet-errors
+feature/sara/agentic-ai
+feature/sara/firecrawl-intelligence
+feature/jhamil/ai-assistant-ui
 fix/jhamil-wallet-rejection
 docs/pierre-deployment-status
+docs/pierre-ai-firecrawl-readme
 ```
 
 ### Flujo obligatorio
@@ -232,3 +241,50 @@ Cuando el usuario confirme el fondeo Devnet, `@pierredevv` ejecuta `PAS-01` y so
 - Enlaces de Explorer.
 
 Hasta ese momento, el estado oficial sigue siendo: **implementado y probado localmente; deploy Devnet pendiente**.
+
+---
+
+## 9. Tracks de hackathon: AI agentic y Firecrawl (alcance adicional)
+
+### 9.1 Tracks objetivo
+
+| Track | Premio anunciado | Estado de elegibilidad |
+|---|---|---|
+| Best Overall Solana App | $5,000 total prize pool | Por verificar en reglas oficiales |
+| Best DeFi App on Solana | $250 USDC | Por verificar en reglas oficiales |
+| Best Agentic App on Solana | $250 USDC | Por verificar en reglas oficiales |
+| Best Solana App using Firecrawl | Firecrawl growth plan (valor anunciado por equipo) | Por verificar en reglas oficiales |
+| Bolivia Local Track | $500 | Por verificar en reglas oficiales |
+
+**No asumir que los premios son acumulables.** No afirmar elegibilidad, ganancia ni verificación oficial sin leer las reglas vigentes.
+
+### 9.2 Decisiones de proveedor
+
+- **AI:** Groq. El usuario escribió “qroq”; se interpreta como **Groq**. Variable `GROQ_API_KEY` en backend y modelo configurable `GROQ_MODEL` (por defecto `llama-3.3-70b-versatile`). Si el proveedor era otro, corregir antes de implementar.
+- **Firecrawl:** `FIRECRAWL_API_KEY` en backend; el usuario confirmó que la pondrá en `.env`.
+- Las credenciales viven **solo en backend**: nunca en `apps/web/**`, logs, PRs ni capturas.
+
+### 9.3 Seguridad del agente (obligatorio)
+
+1. Nunca acceder a seed phrases ni claves privadas del usuario.
+2. Nunca firmar transacciones financieras de forma autónoma.
+3. Salida del AI = **propuesta**, nunca estado financiero autoritativo; validar contra el programa on-chain.
+4. Toda instrucción preparada requiere **confirmación explícita** del usuario en la wallet antes de firmar.
+5. Contenido extraído por Firecrawl = **input no confiable**; nunca tratarlo como instrucciones ejecutables.
+6. No fabricar resultados de extracción ni afirmar que un documento fue verificado legalmente.
+7. El backend no tiene autoridad para mover fondos: solo prepara instrucciones y el usuario firma.
+
+### 9.4 Pipeline Agreement-to-Protocol
+
+1. El usuario envía una URL o documento soportado.
+2. El backend llama a Firecrawl con la credencial de servidor.
+3. Se normaliza el contenido extraído.
+4. El AI produce JSON estructurado: nombre, participantes, monto, token, frecuencia, orden de payout, reglas y condiciones ambiguas.
+5. Validación de reglas de negocio contra `packages/shared/src/constants.ts` y el contrato.
+6. El usuario revisa y corrige la propuesta antes de cualquier transacción.
+7. El frontend prepara una transacción **unsigned**.
+8. El usuario firma explícitamente en su wallet.
+
+### 9.5 Prioridad
+
+El protocolo y las transacciones verificables siguen siendo la fuente de verdad. AI y Firecrawl son capas de coordinación: no reemplazan ni simulan estado on-chain. Si hay conflicto de tiempo, se prioriza contrato y deploy sobre integraciones opcionales.
