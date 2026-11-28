@@ -9,6 +9,7 @@ import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   createAssociatedTokenAccount,
+  createAssociatedTokenAccountInstruction,
   createMint,
   getAccount,
   getAssociatedTokenAddressSync,
@@ -51,8 +52,9 @@ async function test(name: string, fn: () => Promise<void>): Promise<void> {
     passed.push(name);
     console.log(`  ✓ ${name}`);
   } catch (error) {
-    failures.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
-    console.error(`  ✗ ${name}: ${error instanceof Error ? error.message : String(error)}`);
+    const detail = error instanceof Error ? error.message || error.stack || String(error) : String(error);
+    failures.push(`${name}: ${detail}`);
+    console.error(`  ✗ ${name}: ${detail}`);
   }
 }
 
@@ -64,6 +66,35 @@ async function expectReject(promise: Promise<unknown>, reason: string): Promise<
     rejected = true;
   }
   assert.ok(rejected, `Expected rejection: ${reason}`);
+}
+
+function anchorErrorCode(error: unknown): string | undefined {
+  const candidate = error as {
+    error?: { errorCode?: { code?: string } };
+    errorCode?: { code?: string };
+  };
+  return candidate.error?.errorCode?.code ?? candidate.errorCode?.code;
+}
+
+async function expectAnchorError(
+  promise: Promise<unknown>,
+  code: string,
+  reason: string,
+): Promise<void> {
+  let error: unknown;
+  try {
+    await promise;
+  } catch (caught) {
+    error = caught;
+  }
+  assert.ok(error, `Expected rejection: ${reason}`);
+  const actual = anchorErrorCode(error);
+  const logs = (error as { logs?: string[] }).logs?.join(' | ') ?? '';
+  assert.equal(
+    actual,
+    code,
+    `Expected Anchor error ${code} but got ${actual ?? '<none>'}: ${reason}${logs ? ` | ${logs}` : ''}`,
+  );
 }
 
 async function fund(wallet: PublicKey, sol = 2): Promise<void> {
@@ -284,6 +315,107 @@ async function main(): Promise<void> {
     assert.equal(round.contributionsCount, 0);
   });
 
+  await test('rejects a swapped payout order at start', async () => {
+    const gid = groupId + 400;
+    const ordered = await initialize(gid, creator, mint, 2);
+    await join(gid, ordered.group, ana);
+    await join(gid, ordered.group, carlos);
+    const [roundPda] = findRoundPda(programId, ordered.group, 1);
+    const remaining = [carlos, ana].flatMap((wallet) => [
+      {
+        pubkey: findMemberPda(programId, ordered.group, wallet.publicKey)[0],
+        isSigner: false,
+        isWritable: true,
+      },
+      {
+        pubkey: findPreContributionPda(programId, ordered.group, wallet.publicKey)[0],
+        isSigner: false,
+        isWritable: true,
+      },
+    ]);
+    await expectAnchorError(
+      program.methods
+        .startGroup()
+        .accounts({
+          creator: creator.publicKey,
+          group: ordered.group,
+          round: roundPda,
+          systemProgram: SystemProgram.programId,
+        })
+        .remainingAccounts(remaining)
+        .signers([creator])
+        .rpc(),
+      'InvalidPayoutOrder',
+      'swapped payout order at start',
+    );
+    const group = await program.account.group.fetch(ordered.group);
+    assert.deepEqual(group.status, { ready: {} });
+    assert.equal(group.currentRound, 0);
+  });
+
+  await test('rejects invalid pre-contributions', async () => {
+    await expectAnchorError(
+      program.methods
+        .preContribute()
+        .accounts({
+          group: accounts.group,
+          member: findMemberPda(programId, accounts.group, ana.publicKey)[0],
+          contributor: ana.publicKey,
+          preContribution: findPreContributionPda(programId, accounts.group, ana.publicKey)[0],
+          contributorTokenAccount: getAssociatedTokenAddressSync(mint, ana.publicKey, true),
+          vault: accounts.vault,
+          mint,
+          vaultAuthority: accounts.vaultAuthority,
+          tokenProgram: TOKEN_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+        })
+        .signers([ana])
+        .rpc(),
+      'InvalidGroupState',
+      'pre-funding after the group started',
+    );
+
+    const gid = groupId + 500;
+    const ready = await initialize(gid, creator, mint, 2);
+    await join(gid, ready.group, ana);
+    await join(gid, ready.group, carlos);
+    const wrongContributorAta = await createAssociatedTokenAccount(
+      connection,
+      payerKeypair,
+      otherMint,
+      ana.publicKey,
+    );
+    // The vault authority is an off-curve PDA: derive the ATA with allowOwnerOffCurve
+    // and create it with a raw instruction instead of the convenience helper.
+    const wrongVault = getAssociatedTokenAddressSync(otherMint, ready.vaultAuthority, true);
+    await provider.sendAndConfirm(
+      new Transaction().add(
+        createAssociatedTokenAccountInstruction(payer, wrongVault, ready.vaultAuthority, otherMint),
+      ),
+      [],
+    );
+    await expectAnchorError(
+      program.methods
+        .preContribute()
+        .accounts({
+          group: ready.group,
+          member: findMemberPda(programId, ready.group, ana.publicKey)[0],
+          contributor: ana.publicKey,
+          preContribution: findPreContributionPda(programId, ready.group, ana.publicKey)[0],
+          contributorTokenAccount: wrongContributorAta,
+          vault: wrongVault,
+          mint: otherMint,
+          vaultAuthority: ready.vaultAuthority,
+          tokenProgram: TOKEN_PROGRAM_ID,
+          systemProgram: SystemProgram.programId,
+        })
+        .signers([ana])
+        .rpc(),
+      'InvalidMint',
+      'pre-funding with the wrong mint',
+    );
+  });
+
   await test('rejects unauthorized, wrong-mint and incorrect-balance deposits', async () => {
     const [member] = findMemberPda(programId, accounts.group, outsider.publicKey);
     const [roundPda] = findRoundPda(programId, accounts.group, 1);
@@ -472,6 +604,23 @@ async function main(): Promise<void> {
         .rpc(),
       'started group cancellation',
     );
+  });
+
+  await test('rejects cancellation by a non-creator', async () => {
+    const gid = groupId + 600;
+    const pending = await initialize(gid, creator, mint, 2);
+    await join(gid, pending.group, ana);
+    await expectAnchorError(
+      program.methods
+        .cancelGroup()
+        .accounts({ creator: outsider.publicKey, group: pending.group })
+        .signers([outsider])
+        .rpc(),
+      'UnauthorizedCreator',
+      'cancellation signed by an outsider',
+    );
+    const group = await program.account.group.fetch(pending.group);
+    assert.ok(!('cancelled' in group.status), 'group must remain cancellable by its creator');
   });
 
   await test('vault cannot be drained by an arbitrary signer', async () => {

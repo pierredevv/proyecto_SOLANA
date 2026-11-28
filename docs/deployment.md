@@ -62,7 +62,8 @@ Verificado en este entorno:
 - Rust stable, Solana CLI y Anchor 0.32.3 instalados.
 - `pnpm anchor:build --tools-version v1.57` completado y `.so` generado.
 - `pnpm idl:sync`, `pnpm typecheck` y `pnpm build` completados.
-- Pruebas Anchor locales: **15 passed, 0 failed**.
+- Pruebas Anchor locales: **18 passed, 0 failed** (incluye cancelación no autorizada, orden de
+  payout inválido y prefund inválido).
 - `pnpm devnet:setup` probado contra un validador local: crea wallets, transfiere SOL y emite un mint SPL de 6 decimales.
 
 Pendiente: deploy y demo en Devnet. El deployer `DXD5ZPYtNZfYBqzgwWwxdwHWQdfJUKwShgYBH9Jjb9zu`
