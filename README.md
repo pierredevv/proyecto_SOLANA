@@ -152,8 +152,12 @@ wallet real ni se capturaron pantallas. Con credenciales reales en `.env` tambi�
 
 El parse real primero devolvió 422 porque `PASANAKU_TEST_MINT` está vacío: el mint de prueba aún no
 se creó (Devnet sigue bloqueado). Para la prueba se usó un mint público temporal y `.env` fue
-restaurado; **no se afirma que exista el mint demo**. Tampoco se ha probado aún la extracción de un
-acuerdo público real.
+restaurado; **no se afirma que exista el mint demo**. La extracción con una fuente pública real
+(artículo sobre pasánaku, 6.486 caracteres vía Firecrawl) sí se ejecutó y se revisó en
+`docs/firecrawl-real-source-review.md`: el endpoint devolvió 422 por el mint ausente y, con un mint
+efímero en memoria, la propuesta expuso ambigüedades (12 participantes del texto vs. 10 permitidos,
+posición de pago no especificada, monedas fiduciarias vs. token SPL). **No se creó grupo ni se firmó
+nada**; la propuesta requiere corrección humana antes de cualquier plan.
 
 La lectura de estado on-chain (issue [#10](https://github.com/pierredevv/proyecto_SOLANA/issues/10))
 sí fue verificada en un **validador local**: se desplegó el programa, se creó un grupo con dos
