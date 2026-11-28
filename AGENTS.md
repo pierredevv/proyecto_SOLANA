@@ -75,7 +75,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 
 | ID | Tarea | Dueño | Estado | Dependencia / Definition of Done |
 |---|---|---|---|---|
-| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@pierredevv` | **BLOCKED** | Espera fondeo del deployer. DoD: `solana program show` exitoso + firmas reales copiadas |
+| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@pierredevv` | **BLOCKED** | Preparación verificada el 2026-11-28 (`docs/deployment.md`): deployer y 3 wallets con 0 SOL, programa no encontrado en Devnet, toolchain e IDL sincronizado. Sin deploy ni firmas. DoD: `solana program show` exitoso + firmas reales copiadas |
 | `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | DONE | Checklist en `docs/deployment.md` secciones 1-5; `pnpm test:contract` → **18 passed, 0 failed** |
 | `PAS-03` | Crear proyecto Supabase **dedicado**, aplicar `supabase/migrations/0001_auxiliary_schema.sql`, verificar RLS/advisors | `@zzzRaxx` | **BLOCKED** | Decisión del usuario de omitir Supabase por ahora. No usar el proyecto de tickets del MCP |
 | `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | MERGEADO (#14) | `src/smoke/apiSmoke.test.ts` verifica respuestas y ausencia de secretos en respuestas/logs; `pnpm --filter @pasanaku/api test` → **17 passed, 0 failed** |
