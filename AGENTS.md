@@ -1,0 +1,234 @@
+# AGENTS.md — Reglas de trabajo para agentes de AI y colaboradores
+
+> **Leer este archivo antes de modificar cualquier cosa en el repo.**
+> Si eres un agente de AI asistiendo a un desarrollador, debes respetar la propiedad de archivos,
+> las ramas y las reglas de verificación de aquí. No asumas resultados: ejecuta y verifica.
+
+Repositorio: `https://github.com/pierredevv/proyecto_SOLANA.git`
+Rama principal: `main` (tratar como protegida; nadie hace push directo).
+
+---
+
+## 1. Estado real del proyecto
+
+No cambiar este estado a “deployed”, “confirmed” o “tested” sin evidencia ejecutada.
+
+| Área | Estado verificado |
+|---|---|
+| Contrato Anchor | Implementado y compilado con Anchor `0.32.3` y platform-tools `v1.57` |
+| IDL | Generado y sincronizado en `packages/shared/src/generated/` |
+| Pruebas Anchor locales | **15 passed, 0 failed** (`pnpm test:contract`) |
+| Typecheck / build | Verificados en `shared`, `web` y `api` |
+| Devnet | **Deploy y demo pendientes**: el deployer tiene 0 SOL y el faucet devolvió rate limit |
+| Supabase | **Omitido por decisión del usuario**: no reutilizar el proyecto de tickets del MCP |
+| Commit inicial | `be8e1b2` — `feat: initial PASANAKU monorepo` |
+
+Program ID: `6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`
+Token de demo: mint SPL propio de 6 decimales, etiqueta **USDC Test (PASANAKU)**. **No es USDC oficial.**
+
+Regla financiera: la blockchain es la única fuente de verdad. El backend no tiene claves ni autoridad para mover fondos.
+
+---
+
+## 2. Equipo y delegación
+
+| Dev | GitHub | Nombre | Rol | Dueño exclusivo de |
+|---|---|---|---|---|
+| Dev 1 | `@pierredevv` | Pierre Plantarrosa Bejarano | Blockchain, DevOps e integración | `programs/**`, `tests/**`, `scripts/devnet/**`, `Anchor.toml`, `packages/shared/src/generated/**`, `package.json`, `pnpm-lock.yaml`, `README.md`, `AGENTS.md`, sección Solana de `.env.example` |
+| Dev 2 | `@zzzRaxx` | Sara Raquel Sahonero Salas | Backend, Supabase y API | `apps/api/**`, `supabase/**`, documentación nueva de API/DB |
+| Dev 3 | `@velizjhamil` | Jhamil Veliz Loayza | Frontend, UX e i18n | `apps/web/**`, `docs/demo-flow.md` |
+
+**Regla de propiedad:** si necesitas cambiar un archivo que no es tuyo, no lo edites directamente. Abre un issue/PR sugiriendo el cambio y etiqueta al dueño.
+
+### CODEOWNERS recomendado
+
+Aún no creado en `.github/`; cuando se añada, debe contener:
+
+```text
+* @pierredevv
+
+/programs/          @pierredevv
+/tests/             @pierredevv
+/scripts/devnet/    @pierredevv
+/Anchor.toml        @pierredevv
+/packages/shared/src/generated/ @pierredevv
+/package.json       @pierredevv
+/pnpm-lock.yaml     @pierredevv
+/.env.example       @pierredevv
+
+/apps/api/          @zzzRaxx
+/supabase/          @zzzRaxx
+
+/apps/web/          @velizjhamil
+/docs/demo-flow.md  @velizjhamil
+
+/README.md          @pierredevv
+/AGENTS.md          @pierredevv
+/.github/           @pierredevv
+```
+
+---
+
+## 3. Tareas iniciales delegadas
+
+| ID | Tarea | Dueño | Estado | Dependencia / Definition of Done |
+|---|---|---|---|---|
+| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@pierredevv` | **BLOCKED** | Espera fondeo del deployer. DoD: `solana program show` exitoso + firmas reales copiadas |
+| `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | TODO | DoD: comandos documentados y `pnpm test:contract` en verde |
+| `PAS-03` | Crear proyecto Supabase **dedicado**, aplicar `supabase/migrations/0001_auxiliary_schema.sql`, verificar RLS/advisors | `@zzzRaxx` | **BLOCKED** | Decisión del usuario de omitir Supabase por ahora. No usar el proyecto de tickets del MCP |
+| `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | TODO | DoD: respuestas verificadas y sin secretos en logs |
+| `PAS-05` | Auditoría i18n español/inglés; español por defecto; claves faltantes | `@velizjhamil` | TODO | DoD: `pnpm typecheck` + `pnpm build` y capturas/esquema de flujo |
+| `PAS-06` | Estados de error de Wallet Adapter y banner “token de prueba, no USDC oficial” | `@velizjhamil` | TODO | DoD: mensajes claros en es/en y sin fraude visual |
+| `PAS-07` | Checklist manual de demo UAGRM en navegador con firmas visibles | `@velizjhamil` | TODO | Depende de `PAS-01` para Devnet; puede ensayarse local |
+
+---
+
+## 4. Gitflow: trunk-based con ramas cortas
+
+No usar GitFlow clásico con `develop`/`release` para este proyecto. Usar `main` siempre desplegable y ramas cortas.
+
+### Nombres de rama
+
+```text
+feature/pierre/devnet-deploy
+feature/pierre/negative-tests
+feature/sara/supabase-rls
+feature/sara/api-smoke
+feature/jhamil/i18n-audit
+feature/jhamil/wallet-errors
+fix/jhamil-wallet-rejection
+docs/pierre-deployment-status
+```
+
+### Flujo obligatorio
+
+```bash
+git fetch origin --prune
+git switch main
+git pull --rebase origin main
+
+git switch -c feature/<usuario>/<slug>
+
+# trabajar, luego:
+git add -A
+git commit -m "feat(api): add health smoke test"
+
+# antes de push:
+git fetch origin
+git rebase origin/main
+git push -u origin feature/<usuario>/<slug>
+```
+
+Después: **PR a `main`**, una aprobación mínima, CI verde y check de secretos.
+
+### Commits
+
+```text
+feat(anchor): add negative payout-order test
+feat(web): add test-token banner
+fix(api): handle missing wallet param
+chore(devnet): document deploy checklist
+docs: update verified deployment status
+```
+
+### Conflictos
+
+- Nunca trabajar dos personas en la misma rama.
+- Nunca hacer push directo a `main`.
+- `git push --force` a `main` está prohibido. En rama propia usar solo `--force-with-lease`.
+- Si un conflicto toca un archivo compartido, parar y avisar al dueño del archivo.
+- Ante duda, conservar el trabajo del otro desarrollador; no sobrescribir.
+
+---
+
+## 5. Verificación antes de declarar “listo”
+
+Comandos base:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm build
+```
+
+Solo Dev 1 / CI con toolchain completo:
+
+```bash
+export PATH="$HOME/.cargo/bin:$HOME/.local/share/solana/install/active_release/bin:$PATH"
+pnpm anchor:build      # usa --tools-version v1.57
+pnpm idl:sync
+pnpm test:contract
+```
+
+Check de deriva del IDL en CI:
+
+```bash
+pnpm anchor:build && pnpm idl:sync && git diff --exit-code
+```
+
+**No editar a mano:**
+- `packages/shared/src/generated/**`
+- `target/**`
+- `.anchor/**`
+- `pnpm-lock.yaml` sin regenerarlo con pnpm
+
+**No subir nunca:**
+- `.env`
+- keypairs (`*-keypair.json`, `id.json`, `~/.config/solana/**`)
+- logs con secretos
+- seed phrases
+
+---
+
+## 6. Reglas específicas para agentes de AI
+
+1. Leer `AGENTS.md`, `README.md` y `docs/deployment.md` antes de tocar código.
+2. Respetar la tabla de propiedad; si el cambio sale de tu área, proponerlo al dueño.
+3. No inventar firmas, balances, deploys ni resultados de tests. Solo reportar lo ejecutado.
+4. No decir “deployed”, “confirmed” o “test passed” sin comando y evidencia real.
+5. No crear ni usar un proyecto Supabase distinto del dedicado que apruebe el usuario.
+6. No cambiar versiones fijadas (Anchor `0.32.3`, `@coral-xyz/anchor@0.32.1`, `@solana/web3.js@1.99.0`, React `19.3.1`, Vite `8.4.0`, Tailwind `4.3.5`, TypeScript `5.7.2`, Express `5.3.0`) sin aprobación.
+7. No mezclar `@solana/web3.js` 2.x/3.x con Anchor 0.32 o Wallet Adapter.
+8. Responder en español por defecto; el inglés existe solo como second language de la UI.
+9. Si una tarea está `BLOCKED`, avanzar solo en trabajo preparatorio que no dependa de ese bloqueo.
+10. Al terminar, actualizar el estado real en `docs/deployment.md` o el issue correspondiente, nunca en `README.md` si el dueño es otro.
+
+---
+
+## 7. Plantilla de PR
+
+```markdown
+## Qué cambia
+
+-
+
+## Cómo se verificó
+
+- [ ] pnpm typecheck
+- [ ] pnpm build
+- [ ] pnpm test:contract (solo cambios de contrato/IDL)
+- [ ] Firmas on-chain reales, si aplica
+
+## Archivos tocados
+
+-
+
+## Seguridad
+
+- [ ] No incluí .env, keypairs ni secretos
+- [ ] No cambié el IDL generado a mano
+- [ ] No cambié dependencias sin regenerar pnpm-lock.yaml
+```
+
+---
+
+## 8. Próximo hito
+
+Cuando el usuario confirme el fondeo Devnet, `@pierredevv` ejecuta `PAS-01` y solo entonces se actualiza `docs/deployment.md` con:
+
+- Program ID verificado con `solana program show`.
+- Mint de prueba usado.
+- Firmas reales de `initialize_group`, `join_group`, `start_group`, depósitos, payouts y cierre.
+- Enlaces de Explorer.
+
+Hasta ese momento, el estado oficial sigue siendo: **implementado y probado localmente; deploy Devnet pendiente**.

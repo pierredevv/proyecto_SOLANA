@@ -22,6 +22,9 @@ supabase/migrations      Esquema auxiliar con RLS
 docs                     Arquitectura, reglas, seguridad, demo y deployment
 ```
 
+Antes de contribuir o usar un agente de AI, leer **`AGENTS.md`**: contiene dueños por archivo,
+delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
+
 ## Estado del proyecto
 
 | Área | Estado |
