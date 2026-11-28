@@ -21,7 +21,7 @@ No cambiar este estado a “deployed”, “confirmed” o “tested” sin evid
 | Typecheck / build | Verificados en `shared`, `web` y `api` |
 | Devnet | **Deploy y demo pendientes**: el deployer tiene 0 SOL y el faucet devolvió rate limit |
 | Supabase | **Omitido por decisión del usuario**: no reutilizar el proyecto de tickets del MCP |
-| AI / Firecrawl | **Pendiente de implementar**: proveedor AI decidido (Groq) y credencial Firecrawl confirmada; ver `PAS-08` a `PAS-11` |
+| AI / Firecrawl | **Implementado, verificado con credenciales reales y mergeado en `main`** (PRs #7, #8 y #9). Falta probar la extracción de un acuerdo público real y la lectura de estado on-chain (issue #10) |
 | Commit inicial | `be8e1b2` — `feat: initial PASANAKU monorepo` |
 
 Program ID: `6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`
@@ -81,10 +81,10 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 | `PAS-05` | Auditoría i18n español/inglés; español por defecto; claves faltantes | `@velizjhamil` | TODO | DoD: `pnpm typecheck` + `pnpm build` y capturas/esquema de flujo |
 | `PAS-06` | Estados de error de Wallet Adapter y banner “token de prueba, no USDC oficial” | `@velizjhamil` | TODO | DoD: mensajes claros en es/en y sin fraude visual |
 | `PAS-07` | Checklist manual de demo UAGRM en navegador con firmas visibles | `@velizjhamil` | TODO | Depende de `PAS-01` para Devnet; puede ensayarse local |
-| `PAS-08` | PASANAKU AI (backend): parsear lenguaje natural con Groq, extraer configuración, validar reglas y preparar instrucciones **unsigned** | `@zzzRaxx` | TODO | Requiere `GROQ_API_KEY` en `.env`. Incluye placeholders en la sección backend de `.env.example`. DoD: acepta config válida, rechaza inválida, nunca firma ni expone la key |
-| `PAS-09` | PASANAKU Intelligence (backend): integrar Firecrawl (scrape/extract), normalizar acuerdo → JSON validado | `@zzzRaxx` | TODO | Requiere `FIRECRAWL_API_KEY` en `.env`. DoD: extracción real de URL pública + revisión humana antes de crear grupo; input tratado como no confiable |
-| `PAS-10` | UI de AI + Firecrawl: chat de configuración, vista previa/editable del JSON y confirmación explícita antes de firmar | `@velizjhamil` | TODO | Depende de `PAS-08`/`PAS-09`. DoD: textos es/en, sin credenciales en frontend, firma nunca automática |
-| `PAS-11` | Documentar integraciones Groq/Firecrawl en `README.md` (narrativa, seguridad y comandos) | `@pierredevv` | TODO | DoD: sin claims de premios acumulables ni de verificación legal; credenciales solo backend |
+| `PAS-08` | PASANAKU AI (backend): parsear lenguaje natural con Groq, extraer configuración, validar reglas y preparar instrucciones **unsigned** | `@zzzRaxx` | MERGEADO (#7) | Verificado con `GROQ_API_KEY` real: acepta config válida, rechaza inválida, calcula pozo/rondas en backend y nunca firma ni expone la key. `GROQ_MODEL=openai/gpt-oss-120b` comprobado para esta cuenta |
+| `PAS-09` | PASANAKU Intelligence (backend): integrar Firecrawl (scrape/extract), normalizar acuerdo → JSON validado | `@zzzRaxx` | MERGEADO (#7), pendiente prueba de acuerdo real | Scrape real ejecutado vía MCP (artículo público RFI). Falta probar un acuerdo público real con revisión humana antes de crear grupo; input tratado como no confiable |
+| `PAS-10` | UI de AI + Firecrawl: chat de configuración, vista previa/editable del JSON y confirmación explícita antes de firmar | `@velizjhamil` | MERGEADO (#8) | `typecheck`/`build` verificados en `main`; textos es/en, sin credenciales en frontend y firma nunca automática |
+| `PAS-11` | Documentar integraciones Groq/Firecrawl en `README.md` (narrativa, seguridad y comandos) | `@pierredevv` | MERGEADO (#9) | Sin claims de premios acumulables ni de verificación legal; credenciales solo backend |
 
 ---
 

@@ -34,7 +34,7 @@ delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
 | Frontend | Implementado; `typecheck` y `build` verificados |
 | Backend | Auxiliar, sin autoridad financiera; `typecheck` y `build` verificados |
 | Devnet | Deploy y demo pendientes de financiamiento del deployer |
-| AI / Firecrawl | Implementado y verificado con credenciales reales en PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend) y [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend); pendiente de merge en `main` |
+| AI / Firecrawl | Implementado, verificado con credenciales reales y mergeado en `main` vía PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend), [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend) y [#9](https://github.com/pierredevv/proyecto_SOLANA/pull/9) (documentación) |
 
 ## Instalación
 
