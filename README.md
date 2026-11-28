@@ -137,9 +137,10 @@ pnpm --filter @pasanaku/web typecheck
 pnpm --filter @pasanaku/web test
 ```
 
-Resultado ejecutado: **6 passed, 0 failed**; paridad es/en (314 claves por idioma), español por
-defecto y etiquetas de los 7 estados on-chain traducidas. Con credenciales reales en `.env` también
-se verificó:
+Resultado ejecutado: **10 passed, 0 failed**; paridad es/en (316 claves por idioma), español por
+defecto, etiquetas de los 7 estados on-chain traducidas y clasificación localizada de errores de
+wallet con banner de token de prueba en todas las rutas (`docs/wallet-errors.md`). No se conectó una
+wallet real ni se capturaron pantallas. Con credenciales reales en `.env` también se verificó:
 
 - `POST /api/agent/parse` con Groq → **200**; grupo de 5 personas, aporte 20, frecuencia mensual,
   posición 3, pozo 100 y 5 rondas derivados en backend.

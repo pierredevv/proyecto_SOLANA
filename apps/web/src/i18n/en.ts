@@ -38,6 +38,8 @@ export const en: Dictionary = {
     testTokenBadge: 'Test token',
     testTokenDisclaimer:
       'Tokens are test tokens issued for PASANAKU. They are not official USDC and have no monetary value.',
+    testTokenBanner:
+      'PASANAKU test token: not official USDC, no monetary value and no representation of real funds.',
     onChainOnly: 'All amounts, statuses and turns are read directly from on-chain accounts.',
     complementaryData: 'Complementary index data; the financial source of truth is on-chain.',
     empty: 'Nothing here yet',
@@ -266,6 +268,7 @@ export const en: Dictionary = {
     insufficientSol: 'Insufficient SOL balance to pay the transaction fee.',
     insufficientTokens: 'Insufficient test token balance for this contribution.',
     openModal: 'Select wallet',
+    networkHint: 'App network: {network}. If your wallet uses another network, switch it before signing.',
     account: 'Account',
     copyAddress: 'Copy address',
     disconnectTitle: 'Disconnect wallet',

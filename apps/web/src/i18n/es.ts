@@ -39,6 +39,8 @@ export const es = {
     testTokenBadge: 'Token de prueba',
     testTokenDisclaimer:
       'Los tokens son de prueba emitidos para PASANAKU. No son USDC oficiales ni tienen valor monetario.',
+    testTokenBanner:
+      'Token de prueba PASANAKU: no es USDC oficial, no tiene valor monetario ni representa fondos reales.',
     onChainOnly:
       'Todos los importes, estados y turnos se leen directamente de las cuentas on-chain.',
     complementaryData: 'Dato complementario del índice; la verdad financiera está on-chain.',
@@ -270,6 +272,7 @@ export const es = {
     insufficientSol: 'Saldo de SOL insuficiente para pagar la comisión de la transacción.',
     insufficientTokens: 'Saldo insuficiente del token de prueba para este aporte.',
     openModal: 'Seleccionar wallet',
+    networkHint: 'Red configurada en la app: {network}. Si tu wallet usa otra red, cámbiala antes de firmar.',
     account: 'Cuenta',
     copyAddress: 'Copiar dirección',
     disconnectTitle: 'Desconectar wallet',
