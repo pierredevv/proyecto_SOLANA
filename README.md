@@ -34,6 +34,7 @@ delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
 | Frontend | Implementado; `typecheck` y `build` verificados |
 | Backend | Auxiliar, sin autoridad financiera; `typecheck` y `build` verificados |
 | Devnet | Deploy y demo pendientes de financiamiento del deployer |
+| AI / Firecrawl | Implementado en PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend) y [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend); pendiente de merge en `main` |
 
 ## Instalación
 
@@ -75,6 +76,60 @@ finalización, cancelación/reembolsos y bloqueo de retiro directo desde la bóv
 
 3 participantes · 10 tokens de prueba por ronda · 3 rondas · 30 tokens por pago · 90 tokens
 movilizados. Orden: Ana → Carlos → María. Ver `docs/demo-flow.md`.
+
+## PASANAKU AI y PASANAKU Intelligence
+
+Tres capacidades forman un solo producto: el protocolo on-chain guardian de las reglas, un asistente
+que ayuda a interactuar con esas reglas y Firecrawl que convierte acuerdos externos en configuraciones
+estructuradas. El protocolo y las transacciones verificables siguen siendo la prioridad; AI y
+Firecrawl no sustituyen ni simulan el estado on-chain.
+
+### Configuración (credenciales solo en backend)
+
+Añadir a `.env` en la raíz, nunca al frontend:
+
+```bash
+GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_API_URL=https://api.groq.com/openai/v1
+FIRECRAWL_API_KEY=
+FIRECRAWL_API_URL=https://api.firecrawl.dev/v2
+```
+
+Sin keys los endpoints responden `503` con un mensaje claro. La interfaz no recibe credenciales.
+
+### Endpoints
+
+| Endpoint | Función |
+|---|---|
+| `POST /api/agent/parse` | Lenguaje natural → configuración validada |
+| `POST /api/agent/from-source` | URL pública → Firecrawl → texto no confiable → JSON validado |
+| `POST /api/agent/plan` | Configuración validada → transacción `initialize_group` **sin firmar** + efectos |
+
+El backend revalida cada campo del modelo contra las reglas del protocolo, calcula aportes, pozo por
+ronda y número de rondas con valores validados, y deriva las PDAs desde el IDL. La wallet del usuario
+es el `feePayer` y `requiresExplicitConfirmation: true`: el backend nunca firma ni mueve fondos.
+
+### Flujo en la interfaz
+
+`Asistente IA` en la navegación → pedido o URL → propuesta editable → revisión de efectos →
+confirmación explícita → firma en la wallet. Ver `docs/demo-flow.md`.
+
+### Pruebas y estado real
+
+```bash
+pnpm --filter @pasanaku/api test
+```
+
+Resultado ejecutado: **7 passed, 0 failed** con mocks de Groq/Firecrawl y una transacción unsigned
+real construida contra RPC de Devnet en el smoke local. **No se ha verificado aún una extracción real
+con Firecrawl ni un parsing real con Groq**: eso requiere las keys en `.env`.
+
+### Tracks de hackathon
+
+Los tracks objetivo se documentan en `AGENTS.md`, sección 9. No asumir que los premios son
+acumulables ni afirmar elegibilidad sin verificar las reglas oficiales. No presentar documentos
+externos como legalmente verificados.
 
 ## Seguridad
 
