@@ -28,6 +28,25 @@ Duración objetivo: menos de 3 minutos. Token: mint de prueba de 6 decimales, et
 7. Repetir rondas 2 (Carlos) y 3 (María).
 8. El grupo queda COMPLETED; el historial muestra las firmas verificables.
 
+## Flujo asistido por AI (PASANAKU AI + Firecrawl)
+
+Requiere `GROQ_API_KEY` y `FIRECRAWL_API_KEY` configuradas **solo en el backend**. Sin ellas los
+endpoints responden `503` y la interfaz muestra un error claro; no se simula extracción.
+
+1. Abrir **Asistente IA** desde la navegación.
+2. Escribir: *«Crea un grupo de 5 personas, 20 tokens mensuales, quiero la posición 3»*.
+   El backend con Groq devuelve una propuesta; la UI muestra aporte, pozo por ronda, rondas y posición.
+3. Corregir cualquier campo en el formulario editable. La salida del modelo es una propuesta,
+   nunca estado financiero autoritativo.
+4. Pulsar **Preparar transacción sin firmar**. El backend valida las reglas y devuelve una
+   transacción `initialize_group` sin firmar; la UI muestra los efectos antes de cualquier firma.
+5. Confirmar explícitamente en el diálogo. Recién entonces la wallet pide la firma.
+6. Variante Firecrawl: pegar la URL de un acuerdo público. El backend extrae el contenido,
+   lo trata como dato no confiable y propone un JSON; la misma revisión humana aplica.
+
+Reglas visibles en la UI: token de prueba, no USDC oficial; sin firma automática; sin claves en
+el frontend; sin afirmación de verificación legal del documento externo.
+
 ## Mensaje de pitch (resumen)
 
 > Jesús, familia y comunidad ahorran juntos cada mes y por turnos reciben el fondo acumulado. Eso es

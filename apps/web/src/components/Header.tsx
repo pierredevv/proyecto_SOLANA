@@ -14,6 +14,7 @@ const LINKS = [
   { to: '/my-groups', key: 'nav.myGroups' },
   { to: '/history', key: 'nav.history' },
   { to: '/profile', key: 'nav.profile' },
+  { to: '/assistant', key: 'nav.assistant' },
 ] as const;
 
 export function Header() {
