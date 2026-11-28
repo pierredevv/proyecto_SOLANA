@@ -34,7 +34,7 @@ delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
 | Frontend | Implementado; `typecheck` y `build` verificados |
 | Backend | Auxiliar, sin autoridad financiera; `typecheck` y `build` verificados |
 | Devnet | Deploy y demo pendientes de financiamiento del deployer |
-| AI / Firecrawl | Implementado en PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend) y [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend); pendiente de merge en `main` |
+| AI / Firecrawl | Implementado y verificado con credenciales reales en PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend) y [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend); pendiente de merge en `main` |
 
 ## Instalación
 
@@ -121,9 +121,21 @@ confirmación explícita → firma en la wallet. Ver `docs/demo-flow.md`.
 pnpm --filter @pasanaku/api test
 ```
 
-Resultado ejecutado: **7 passed, 0 failed** con mocks de Groq/Firecrawl y una transacción unsigned
-real construida contra RPC de Devnet en el smoke local. **No se ha verificado aún una extracción real
-con Firecrawl ni un parsing real con Groq**: eso requiere las keys en `.env`.
+Resultado ejecutado: **7 passed, 0 failed** con mocks y una transacción unsigned real construida
+contra RPC de Devnet. Con credenciales reales en `.env` también se verificó:
+
+- `POST /api/agent/parse` con Groq → **200**; grupo de 5 personas, aporte 20, frecuencia mensual,
+  posición 3, pozo 100 y 5 rondas derivados en backend.
+- MCP de Firecrawl conectado: búsqueda de noticias de IA → 5 resultados; scrape del primer
+  resultado (RFI) → 200 y 13.758 caracteres de markdown.
+- La cuenta de Groq no tiene `llama-3.3-70b-versatile`; en `.env` se usa
+  `GROQ_MODEL=openai/gpt-oss-120b`, comprobado con JSON mode.
+
+El parse real primero devolvió 422 porque `PASANAKU_TEST_MINT` está vacío: el mint de prueba aún no
+se creó (Devnet sigue bloqueado). Para la prueba se usó un mint público temporal y `.env` fue
+restaurado; **no se afirma que exista el mint demo**. Tampoco se ha probado aún la extracción de un
+acuerdo público real ni la lectura de estado on-chain de un grupo (issue
+[#10](https://github.com/pierredevv/proyecto_SOLANA/issues/10)).
 
 ### Tracks de hackathon
 
