@@ -120,7 +120,8 @@ generado; `read.signature` es `null` porque una lectura no es una transacción, 
 ### Flujo en la interfaz
 
 `Asistente IA` en la navegación → pedido o URL → propuesta editable → revisión de efectos →
-confirmación explícita → firma en la wallet. Ver `docs/demo-flow.md`.
+confirmación explícita → firma en la wallet. El checklist manual de ejecución (pasos, registro de 11
+firmas y 8 capturas) está en `docs/demo-flow.md`; **no ha sido ejecutado** y depende de `PAS-01`.
 
 ### Pruebas y estado real
 
