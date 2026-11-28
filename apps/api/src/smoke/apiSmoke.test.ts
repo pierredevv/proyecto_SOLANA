@@ -79,7 +79,7 @@ test("GET /api/health responde 200 sin secretos", async () => {
   assert.match(lines.join("\n"), /GET \/api\/health 200 \d+ms/);
 });
 
-test("GET /api/groups/:id/history valida el id y reporta Supabase ausente", async () => {
+test("GET /api/groups/:id/history valida el id y consulta Supabase cuando está configurado", async () => {
   const invalid = await captureLogs(() => request("/api/groups/not-a-key/history"));
   assert.equal(invalid.result.status, 400);
   assert.equal(errorCode(invalid.result.json()), "VALIDATION_ERROR");
@@ -97,7 +97,7 @@ test("GET /api/groups/:id/history valida el id y reporta Supabase ausente", asyn
   assertNoSecrets(numeric.lines.join("\n"), "history logs");
 });
 
-test("GET /api/invitations?wallet= valida el wallet y reporta Supabase ausente", async () => {
+test("GET /api/invitations?wallet= valida el wallet y lista invitaciones cuando está configurado", async () => {
   const missing = await captureLogs(() => request("/api/invitations"));
   assert.equal(missing.result.status, 400);
   assert.equal(errorCode(missing.result.json()), "VALIDATION_ERROR");

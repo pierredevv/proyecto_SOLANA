@@ -19,7 +19,7 @@ program-keypair.json
 # Local databases / caches
 *.db
 *.sqlite
-supabase/.temp/
+**/supabase/.temp/
 .cache/
 .turbo/
 coverage/

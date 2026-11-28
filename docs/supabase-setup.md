@@ -15,12 +15,12 @@ El monorepo usa un único `.env` en la raíz. Las variables `NEXT_PUBLIC_SUPABAS
 ```dotenv
 SUPABASE_URL=https://kmolrjyufivitnbrwqyz.supabase.co
 SUPABASE_ANON_KEY=<publishable key entregada>
-SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_SERVICE_ROLE_KEY=<service role key entregada; solo .env local>
 ```
 
 - `SUPABASE_ANON_KEY` acepta la publishable key (`sb_publishable_…`) para lecturas públicas.
-- `SUPABASE_SERVICE_ROLE_KEY` **no fue entregada** y queda vacía. Sin ella, las rutas que escriben responden `503 SUPABASE_NOT_CONFIGURED`.
-- La publishable key es pública; la service role key **nunca** debe escribirse en el frontend, logs, PRs ni capturas.
+- La service role key fue entregada y verificada por su payload JWT: `ref = kmolrjyufivitnbrwqyz`, `role = service_role`, expira `2036-11-28`. Está **solo** en `.env` local, que está en `.gitignore`.
+- Ninguna credencial se escribió en archivos versionados, respuestas HTTP ni logs.
 
 ## Migración aplicada
 
@@ -45,20 +45,28 @@ Historial remoto consultado después: `version = 0001`.
 | `supabase db lint --remote=…` | `No schema errors found` |
 | Advisors de performance | `No issues found` |
 | Advisors de seguridad | 2 `WARN` por `public.rls_auto_enable()` (`SECURITY DEFINER`, ejecutable por `anon`/`authenticated`). Función de plataforma presente en el proyecto; **no la creó ni la modificó esta migración** |
-| Lecturas con publishable key | `profiles`, `group_metadata`, `invitations` y `event_index` → HTTP/SDK sin error, 0 filas |
+| Lecturas con publishable key | `profiles`, `group_metadata`, `invitations` y `event_index` → SDK sin error, 0 filas |
 | Escritura anónima negativa | `insert` en `profiles` rechazado con `42501 new row violates row-level security policy` |
 | Persistencia de la prueba negativa | `count = 0` para `RLS_NEGATIVE_TEST_DO_NOT_PERSIST` |
+| Smoke de API con service role | `pnpm --filter @pasanaku/api test` → **17 passed, 0 failed**. Se ejecutaron las ramas configuradas: `GET /api/groups/777/history` (200/404), `GET /api/invitations?wallet=…` (200) y `PUT /api/users/:wallet` (200) |
+| Fuga de secretos en smoke | Las aserciones `assertNoSecrets` pasaron en respuestas y logs |
+| Limpieza posterior | El perfil creado por el smoke (`wallet = 6QyEiW1…`) se eliminó con service role; `count = 0` en las 4 tablas |
 
-## Lo que falta para dar `PAS-03` por terminado
+## Estado final de `PAS-03`
 
-1. Entregar la **service role key** del proyecto `kmolrjyufivitnbrwqyz` para guardarla solo en `.env` local (`SUPABASE_SERVICE_ROLE_KEY`).
-2. Repetir los smoke tests de la API contra Supabase real:
-   - `PUT /api/users/:wallet` (upsert de perfil).
-   - `GET /api/invitations?wallet=…` y creación de invitación.
-   - `GET /api/groups/:id/history` con evento indexado.
-3. Confirmar que las respuestas y logs no contienen credenciales.
-4. Decidir si se mitigan los 2 WARN de `rls_auto_enable()`; no se tocó porque son parte del comportamiento por defecto de Supabase y no fueron introducidos por este cambio.
+**DONE** con evidencia ejecutada:
+
+1. Proyecto dedicado configurado; el MCP con otro proyecto no fue utilizado.
+2. Migración aplicada y registrada en `schema_migrations`.
+3. RLS verificado, lint sin errores y advisors revisados.
+4. Credenciales configuradas solo en `.env` local.
+5. Smoke tests de API ejecutados contra Supabase real, sin secretos en respuestas ni logs.
+6. Datos de prueba eliminados; las tablas quedaron vacías.
+
+Única observación no bloqueante: los 2 WARN de `rls_auto_enable()`, función de plataforma no introducida por este cambio. No se modificó porque alterar el comportamiento por defecto de Supabase queda fuera del alcance de `PAS-03`.
 
 ## Nota de propiedad
 
 `supabase/**` y la documentación nueva de API/DB pertenecen a `@zzzRaxx`. Este cambio se abre como PR para su revisión; no modifica la tabla de propiedad permanente.
+
+`PAS-01` (Devnet) sigue **BLOCKED** por falta de fondeo; Supabase no cambia ese estado.

@@ -35,7 +35,7 @@ delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
 | Backend | Auxiliar, sin autoridad financiera; `typecheck` y `build` verificados |
 | Devnet | Deploy y demo pendientes de financiamiento del deployer |
 | AI / Firecrawl | Implementado, verificado con credenciales reales y mergeado en `main` vía PRs [#7](https://github.com/pierredevv/proyecto_SOLANA/pull/7) (backend), [#8](https://github.com/pierredevv/proyecto_SOLANA/pull/8) (frontend) y [#9](https://github.com/pierredevv/proyecto_SOLANA/pull/9) (documentación). Prueba con fuente pública documentada en `docs/firecrawl-real-source-review.md` |
-| Supabase | Proyecto dedicado configurado, migración aplicada y RLS verificado. Requiere `SUPABASE_SERVICE_ROLE_KEY` para escrituras; detalle en `docs/supabase-setup.md` |
+| Supabase | Proyecto dedicado configurado y probado: migración aplicada, RLS verificado y smoke de API **17/17** con service role solo en `.env` local. Detalle en `docs/supabase-setup.md` |
 
 ## Instalación
 
