@@ -60,3 +60,90 @@ el frontend; sin afirmación de verificación legal del documento externo.
 - Que se usa USDC real.
 - Que la blockchain garantiza aportes futuros.
 - Que el contrato está auditado o que los fondos son “seguros” en términos absolutos.
+
+## Checklist manual de ejecución (PAS-07)
+
+**Estado: PENDIENTE de ejecución en navegador.** No hay firmas ni capturas registradas en esta
+sección. El checklist se puede ensayar contra un validador local, pero las firmas de ensayo **no**
+sustituyen a las de Devnet y deben etiquetarse como locales.
+
+### Precondiciones
+
+| Precondición | Estado verificado |
+|---|---|
+| Contrato compilado y 18 tests Anchor locales en verde | SÍ (`pnpm test:contract`) |
+| Programa desplegado en Devnet | NO — `PAS-01` bloqueado por fondeo del deployer |
+| Mint de prueba de 6 decimales creado | NO — `PASANAKU_TEST_MINT` vacío |
+| Tres wallets de prueba con SOL y tokens de prueba | NO |
+| Validador local disponible para ensayo | SÍ (usado en `PAS-12`, sin navegador) |
+| Banner “token de prueba, no USDC oficial” visible en todas las rutas | SÍ (PAS-06, verificado por test) |
+
+No iniciar el checklist en Devnet hasta que `PAS-01` esté completo y `docs/deployment.md` registre el
+`solana program show` y el mint reales.
+
+### Pasos y evidencia a capturar
+
+Marca cada casilla solo cuando el paso haya terminado **y** la firma esté pegada en la tabla.
+
+- [ ] **0. Arranque.** `pnpm install --frozen-lockfile && pnpm dev`. Abrir la web, confirmar el
+  banner de token de prueba y la red mostrada en el menú de wallet. Cambiar es/en y verificar que no
+  aparezcan claves literales como `status.PayoutReady`.
+- [ ] **1. Conectar wallet.** Phantom o Solflare en la red configurada. Si se rechaza la conexión,
+  mostrarse el mensaje localizado; no se muestra el error crudo del adapter.
+- [ ] **2. Crear grupo.** Navegación → *Crear grupo* / *Create group*: nombre `Pasanaku UAGRM`,
+  3 participantes, aporte `10`, frecuencia mensual. Confirmar el aviso de orden de incorporación.
+  Firma: `initialize_group`.
+- [ ] **3. Verificar creación.** Detalle del grupo: estado `Creado`/`Created`, 0/3 miembros,
+  bóveda 0. La cuenta existe on-chain; no depender del índice auxiliar.
+- [ ] **4. Incorporaciones.** Unirse con Ana → Carlos → María, en ese orden. Posiciones 1, 2 y 3.
+  Tres firmas `join_group`.
+- [ ] **5. Prefund (opcional).** Ana adelanta 10 y aparece *Adelantó su aporte*. Probar el reembolso
+  solo en un grupo cancelado de ensayo; no en el grupo de la demo.
+- [ ] **6. Iniciar ciclo.** `start_group`: se congelan Ana → Carlos → María, se crea la ronda 1 y el
+  beneficiario es Ana. Verificar que la bóveda sigue con el fondo correcto.
+- [ ] **7. Depósitos ronda 1.** Cada wallet deposita 10. Progreso 3/3, estado *Pago listo* /
+  *Payout ready*, bóveda 30. Tres firmas `deposit`.
+- [ ] **8. Liberar pago.** `release_payout(1)`: 30 a Ana, se abre la ronda 2 con Carlos. Verificar
+  balance del beneficiario y firma en Explorer. Repetir rondas 2 y 3 (Carlos y María).
+- [ ] **9. Cierre.** Estado `Finalizado`/`Completed`; el historial muestra todas las firmas con
+  enlace a Explorer.
+- [ ] **10. Doble comprobación (opcional).** `GET /api/agent/groups/:groupId` debe devolver el mismo
+  estado leído en la UI, sin Supabase y sin firma propia.
+
+### Registro de firmas
+
+Completar con la firma real copiada de la UI o de Explorer. **No pegar firmas de ensayo local aquí.**
+
+| Paso | Operación | Firma (Explorer del cluster correcto) | Estado |
+|---|---|---|---|
+| 2 | `initialize_group` | PENDIENTE | No ejecutado |
+| 4a | `join_group` (Ana) | PENDIENTE | No ejecutado |
+| 4b | `join_group` (Carlos) | PENDIENTE | No ejecutado |
+| 4c | `join_group` (María) | PENDIENTE | No ejecutado |
+| 6 | `start_group` | PENDIENTE | No ejecutado |
+| 7a | `deposit` ronda 1 (Ana) | PENDIENTE | No ejecutado |
+| 7b | `deposit` ronda 1 (Carlos) | PENDIENTE | No ejecutado |
+| 7c | `deposit` ronda 1 (María) | PENDIENTE | No ejecutado |
+| 8a | `release_payout` ronda 1 | PENDIENTE | No ejecutado |
+| 8b | `release_payout` ronda 2 | PENDIENTE | No ejecutado |
+| 8c | `release_payout` ronda 3 | PENDIENTE | No ejecutado |
+
+### Registro de capturas
+
+| ID | Pantalla esperada | Archivo | Estado |
+|---|---|---|---|
+| S1 | Banner de token + wallet conectada | — | No capturada |
+| S2 | Formulario de creación con aviso de orden | — | No capturada |
+| S3 | Detalle del grupo recién creado | — | No capturada |
+| S4 | Tabla de miembros con posiciones | — | No capturada |
+| S5 | Ronda 1 en 3/3 y estado *Pago listo* | — | No capturada |
+| S6 | Diálogo de firma antes de enviar | — | No capturada |
+| S7 | Éxito con firma y enlace a Explorer | — | No capturada |
+| S8 | Historial con todas las firmas | — | No capturada |
+
+### Definition of done
+
+El checklist solo se marca como ejecutado cuando: (a) las 11 firmas de la tabla son reales y
+verificables en el Explorer del cluster usado; (b) las 8 capturas existen; (c) se registró el grupo y
+el mint usados; y (d) no se ha afirmado USDC oficial, verificación legal ni deploy no ejecutado.
+Hasta entonces, el estado oficial es **checklist preparado, ejecución pendiente**.
