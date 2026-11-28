@@ -66,8 +66,40 @@ Verificado en este entorno:
   payout inválido y prefund inválido).
 - `pnpm devnet:setup` probado contra un validador local: crea wallets, transfiere SOL y emite un mint SPL de 6 decimales.
 
+### Chequeo de preparación Devnet (2026-11-28, solo lectura)
+
+No se ejecutó deploy, `devnet:setup`, `demo:devnet` ni ninguna transacción. Solo se consultaron
+versiones, balances y la cuenta del programa.
+
+| Comando / dato | Resultado ejecutado |
+|---|---|
+| `solana --version` | `solana-cli 4.4.2` |
+| `anchor --version` | `anchor-cli 0.32.3` |
+| `rustc --version` | `1.100.1` |
+| `solana address --keypair ~/.config/solana/id.json` | `DXD5ZPYtNZfYBqzgwWwxdwHWQdfJUKwShgYBH9Jjb9zu` |
+| `solana balance <deployer> --url devnet` | **0 SOL** |
+| `solana program show 6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5 --url devnet` | `Unable to find the account` (aún no desplegado) |
+| Ana / Carlos / María en Devnet | `0 SOL` en las tres wallets (`~/.config/solana/pasanaku/`, permisos `0600`) |
+| `.env` | `SOLANA_RPC_URL` apunta al RPC oficial de Devnet; `SOLANA_PROGRAM_ID` coincide con el ID esperado; `PASANAKU_TEST_MINT` y `VITE_PASANAKU_TEST_MINT` vacíos |
+| `pnpm anchor:build && pnpm idl:sync` | Compila; el IDL generado queda sin cambios. `scripts/sync-idl.mjs` ya no reescribe `syncedAt` si no hay cambios reales, para que el check de deriva de CI sea estable |
+
+`anchor build` emite advertencias de `cfg` (`custom-heap`, `custom-panic`, `anchor-debug`) y avisa de
+que `cargo-build-sbf` proviene de la CLI de Solana; ninguna impidió la compilación. No se cambiaron
+versiones fijadas.
+
+### Orden de ejecución cuando se confirme el fondeo
+
+1. Fondear el deployer con ~10 SOL (necesita al menos 3× `PASANAKU_WALLET_FUNDING_SOL` para las
+   wallets de demo) y verificar `solana balance <deployer> --url devnet` > 0.
+2. `pnpm devnet:setup` → copiar el mint impreso a `PASANAKU_TEST_MINT` y `VITE_PASANAKU_TEST_MINT`.
+3. `anchor keys sync && pnpm anchor:build && pnpm idl:sync && solana config set --url devnet`.
+4. `anchor deploy --provider.cluster devnet` y verificar `solana program show <PROGRAM_ID> --url devnet`.
+5. `pnpm demo:devnet` → pegar las 11 firmas reales en el registro de `docs/demo-flow.md` (PAS-07).
+6. Actualizar esta sección con mint, grupo, firmas y enlaces de Explorer. Solo entonces PAS-01 pasa a DONE.
+
 Pendiente: deploy y demo en Devnet. El deployer `DXD5ZPYtNZfYBqzgwWwxdwHWQdfJUKwShgYBH9Jjb9zu`
-tiene 0 SOL y el faucet de Devnet devolvió rate limit. No hay firmas de rede confirmadas todavía.
+tiene 0 SOL y el faucet de Devnet devolvió rate limit. No hay firmas de rede confirmadas ni mint de
+prueba creado.
 
 Fill the deployment result and transaction signatures only after the steps above were actually
 executed. Do not claim deployment or confirmed transactions before verifying them on Devnet.
