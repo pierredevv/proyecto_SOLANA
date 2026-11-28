@@ -190,6 +190,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@coral-xyz/anchor':
+        specifier: 0.32.1
+        version: 0.32.1(bufferutil@4.2.0)(typescript@5.7.2)
       '@pasanaku/shared':
         specifier: workspace:*
         version: link:../../packages/shared
