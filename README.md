@@ -30,7 +30,7 @@ delegación por desarrollador, flujo de ramas/PRs y reglas de verificación.
 | Área | Estado |
 |---|---|
 | Contrato | Implementado y compilado; Program ID en `docs/deployment.md` |
-| Pruebas | **15/15 pruebas Anchor locales ejecutadas y superadas** (ciclo UAGRM + negativas) |
+| Pruebas | **18/18 pruebas Anchor locales ejecutadas y superadas** (ciclo UAGRM + negativas) |
 | Frontend | Implementado; `typecheck` y `build` verificados |
 | Backend | Auxiliar, sin autoridad financiera; `typecheck` y `build` verificados |
 | Devnet | Deploy y demo pendientes de financiamiento del deployer |
@@ -68,9 +68,12 @@ pnpm anchor:build
 pnpm test:contract   # equivalente: build + anchor test --skip-build
 ```
 
-Resultado ejecutado en este entorno: **15 passed, 0 failed**. Incluye creación, membresía,
+Resultado ejecutado en este entorno: **18 passed, 0 failed**. Incluye creación, membresía,
 start, depósitos válidos e inválidos, payouts de 30 tokens, prevención de pago duplicado,
-finalización, cancelación/reembolsos y bloqueo de retiro directo desde la bóveda.
+finalización, cancelación/reembolsos y bloqueo de retiro directo desde la bóveda. Las pruebas
+negativas adicionales cubren cancelación por un no-creador (`UnauthorizedCreator`), orden de
+payout invertido al iniciar (`InvalidPayoutOrder`) y prefund inválido (`InvalidGroupState` /
+`InvalidMint`).
 
 ## Demo UAGRM
 

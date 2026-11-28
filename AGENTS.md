@@ -17,7 +17,7 @@ No cambiar este estado a “deployed”, “confirmed” o “tested” sin evid
 |---|---|
 | Contrato Anchor | Implementado y compilado con Anchor `0.32.3` y platform-tools `v1.57` |
 | IDL | Generado y sincronizado en `packages/shared/src/generated/` |
-| Pruebas Anchor locales | **15 passed, 0 failed** (`pnpm test:contract`) |
+| Pruebas Anchor locales | **18 passed, 0 failed** (`pnpm test:contract`) |
 | Typecheck / build | Verificados en `shared`, `web` y `api` |
 | Devnet | **Deploy y demo pendientes**: el deployer tiene 0 SOL y el faucet devolvió rate limit |
 | Supabase | **Omitido por decisión del usuario**: no reutilizar el proyecto de tickets del MCP |
@@ -75,7 +75,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 | ID | Tarea | Dueño | Estado | Dependencia / Definition of Done |
 |---|---|---|---|---|
 | `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@pierredevv` | **BLOCKED** | Espera fondeo del deployer. DoD: `solana program show` exitoso + firmas reales copiadas |
-| `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | TODO | DoD: comandos documentados y `pnpm test:contract` en verde |
+| `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | DONE | Checklist en `docs/deployment.md` secciones 1-5; `pnpm test:contract` → **18 passed, 0 failed** |
 | `PAS-03` | Crear proyecto Supabase **dedicado**, aplicar `supabase/migrations/0001_auxiliary_schema.sql`, verificar RLS/advisors | `@zzzRaxx` | **BLOCKED** | Decisión del usuario de omitir Supabase por ahora. No usar el proyecto de tickets del MCP |
 | `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | TODO | DoD: respuestas verificadas y sin secretos en logs |
 | `PAS-05` | Auditoría i18n español/inglés; español por defecto; claves faltantes | `@velizjhamil` | TODO | DoD: `pnpm typecheck` + `pnpm build` y capturas/esquema de flujo |
