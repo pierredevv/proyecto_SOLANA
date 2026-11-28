@@ -1,0 +1,24 @@
+node_modules/
+dist/
+build/
+target/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.anchor/
+
+# Solana / Anchor keys — never commit
+**/keypair*.json
+**/*-keypair.json
+~/.config/solana/
+anchor-test-keypair.json
+program-keypair.json
+
+# Local databases / caches
+*.db
+*.sqlite
+.cache/
+.turbo/
+coverage/

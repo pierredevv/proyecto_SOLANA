@@ -1,0 +1,27 @@
+{
+  "name": "pasanaku",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PASANAKU — Collective Savings Protocol on Solana",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "anchor:build": "anchor build --tools-version v1.57",
+    "idl:sync": "node scripts/sync-idl.mjs",
+    "dev": "pnpm --parallel --filter @pasanaku/web --filter @pasanaku/api dev",
+    "build": "pnpm --filter @pasanaku/shared build && pnpm --filter @pasanaku/web build && pnpm --filter @pasanaku/api build",
+    "typecheck": "pnpm --filter @pasanaku/shared typecheck && pnpm --filter @pasanaku/web typecheck && pnpm --filter @pasanaku/api typecheck",
+    "devnet:setup": "node scripts/devnet/setup.mjs",
+    "demo:devnet": "node --env-file=.env scripts/devnet/demo.mjs",
+    "test:contract": "pnpm anchor:build && anchor test --skip-build",
+    "test": "pnpm test:contract"
+  },
+  "devDependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "@types/node": "22.10.2",
+    "bn.js": "5.2.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2"
+  }
+}
