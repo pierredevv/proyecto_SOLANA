@@ -108,10 +108,14 @@ Sin keys los endpoints responden `503` con un mensaje claro. La interfaz no reci
 | `POST /api/agent/parse` | Lenguaje natural → configuración validada |
 | `POST /api/agent/from-source` | URL pública → Firecrawl → texto no confiable → JSON validado |
 | `POST /api/agent/plan` | Configuración validada → transacción `initialize_group` **sin firmar** + efectos |
+| `GET /api/agent/groups/:groupId` | Estado real on-chain del grupo, ronda, miembros y aportes pendientes |
 
 El backend revalida cada campo del modelo contra las reglas del protocolo, calcula aportes, pozo por
 ronda y número de rondas con valores validados, y deriva las PDAs desde el IDL. La wallet del usuario
 es el `feePayer` y `requiresExplicitConfirmation: true`: el backend nunca firma ni mueve fondos.
+El endpoint de estado decodifica las cuentas `Group`, `Round`, `Member` y `PreContribution` con el IDL
+generado; `read.signature` es `null` porque una lectura no es una transacción, y
+`lastGroupTransactionSignature` es la última firma real que tocó el grupo. Ver `apps/api/README.md`.
 
 ### Flujo en la interfaz
 
@@ -124,8 +128,9 @@ confirmación explícita → firma en la wallet. Ver `docs/demo-flow.md`.
 pnpm --filter @pasanaku/api test
 ```
 
-Resultado ejecutado: **7 passed, 0 failed** con mocks y una transacción unsigned real construida
-contra RPC de Devnet. Con credenciales reales en `.env` también se verificó:
+Resultado ejecutado: **13 passed, 0 failed** con mocks, una transacción unsigned real construida
+contra RPC de Devnet y decodificación real de cuentas con el IDL generado. Con credenciales reales en
+`.env` también se verificó:
 
 - `POST /api/agent/parse` con Groq → **200**; grupo de 5 personas, aporte 20, frecuencia mensual,
   posición 3, pozo 100 y 5 rondas derivados en backend.
@@ -137,8 +142,15 @@ contra RPC de Devnet. Con credenciales reales en `.env` también se verificó:
 El parse real primero devolvió 422 porque `PASANAKU_TEST_MINT` está vacío: el mint de prueba aún no
 se creó (Devnet sigue bloqueado). Para la prueba se usó un mint público temporal y `.env` fue
 restaurado; **no se afirma que exista el mint demo**. Tampoco se ha probado aún la extracción de un
-acuerdo público real ni la lectura de estado on-chain de un grupo (issue
-[#10](https://github.com/pierredevv/proyecto_SOLANA/issues/10)).
+acuerdo público real.
+
+La lectura de estado on-chain (issue [#10](https://github.com/pierredevv/proyecto_SOLANA/issues/10))
+sí fue verificada en un **validador local**: se desplegó el programa, se creó un grupo con dos
+miembros, se registró un prefund, se inició el ciclo y se hizo un depósito. Luego
+`GET /api/agent/groups/777` devolvió **HTTP 200** con `status: "PayoutReady"`, ronda 1,
+beneficiario real, miembros, prefund consumido y `lastGroupTransactionSignature` real. Los casos
+sin grupo y con `groupId` inválido devolvieron **404** y **400**. Esto **no** implica deploy en
+Devnet.
 
 ### Tracks de hackathon
 

@@ -1,6 +1,8 @@
 import { Router, type Router as RouterType } from "express";
 
 import {
+  groupStatusParamsSchema,
+  groupStatusRequest,
   parseGroupRequest,
   parseRequestSchema,
   parseSourceRequest,
@@ -16,5 +18,12 @@ const router: RouterType = Router();
 router.post("/agent/parse", validate(parseRequestSchema), parseGroupRequest);
 router.post("/agent/from-source", validate(sourceRequestSchema), parseSourceRequest);
 router.post("/agent/plan", validate(planRequestSchema), planGroupRequest);
+
+// Read-only: decodes on-chain accounts with the generated IDL. No keys, no signing.
+router.get(
+  "/agent/groups/:groupId",
+  validate(groupStatusParamsSchema, "params"),
+  groupStatusRequest,
+);
 
 export default router;
