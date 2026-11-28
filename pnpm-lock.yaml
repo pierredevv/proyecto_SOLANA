@@ -193,6 +193,9 @@ importers:
       '@pasanaku/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@solana/spl-token':
+        specifier: 0.4.15
+        version: 0.4.15(@solana/web3.js@1.99.0(bufferutil@4.2.0)(typescript@5.7.2))(bufferutil@4.2.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.7.2)
       '@solana/web3.js':
         specifier: 1.99.0
         version: 1.99.0(bufferutil@4.2.0)(typescript@5.7.2)

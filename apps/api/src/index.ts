@@ -9,6 +9,7 @@ import groupsRoutes from "./routes/groups.js";
 import usersRoutes from "./routes/users.js";
 import invitationsRoutes from "./routes/invitations.js";
 import historyRoutes from "./routes/history.js";
+import agentRoutes from "./routes/agent.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use("/api", groupsRoutes);
 app.use("/api", usersRoutes);
 app.use("/api", invitationsRoutes);
 app.use("/api", historyRoutes);
+app.use("/api", agentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

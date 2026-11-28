@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "../config/supabase.js";
+import { getSupabaseAdmin } from "../config/supabase.js";
 
 export type ProfileRow = {
   wallet: string;
@@ -10,7 +10,7 @@ export type ProfileRow = {
 };
 
 export async function getProfileByWallet(wallet: string): Promise<ProfileRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("profiles")
     .select("wallet, display_name, bio, locale, created_at, updated_at")
     .eq("wallet", wallet)
@@ -24,7 +24,7 @@ export async function upsertProfile(
   wallet: string,
   patch: { display_name: string | null; bio: string | null; locale: "es" | "en" },
 ): Promise<ProfileRow> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("profiles")
     .upsert(
       {
