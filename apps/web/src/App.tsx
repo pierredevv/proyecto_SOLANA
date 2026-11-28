@@ -1,3 +1,4 @@
+import { Assistant } from './pages/Assistant';
 import { EmptyState } from './components/EmptyState';
 import { Header } from './components/Header';
 import { useI18n } from './contexts/I18nContext';
@@ -19,6 +20,7 @@ function Routes() {
   if (path === '/dashboard') return <Dashboard />;
   if (path === '/groups') return <ExploreGroups />;
   if (path === '/groups/new') return <CreateGroup />;
+  if (path === '/assistant') return <Assistant />;
   if (groupRoute?.id && /^\d+$/.test(groupRoute.id)) return <GroupDetails groupId={groupRoute.id} />;
   if (path === '/my-groups') return <MyGroups />;
   if (path === '/history') return <TransactionHistory />;
