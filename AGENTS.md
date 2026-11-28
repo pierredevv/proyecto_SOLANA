@@ -78,7 +78,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 | `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@pierredevv` | **BLOCKED** | Espera fondeo del deployer. DoD: `solana program show` exitoso + firmas reales copiadas |
 | `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | DONE | Checklist en `docs/deployment.md` secciones 1-5; `pnpm test:contract` → **18 passed, 0 failed** |
 | `PAS-03` | Crear proyecto Supabase **dedicado**, aplicar `supabase/migrations/0001_auxiliary_schema.sql`, verificar RLS/advisors | `@zzzRaxx` | **BLOCKED** | Decisión del usuario de omitir Supabase por ahora. No usar el proyecto de tickets del MCP |
-| `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | TODO | DoD: respuestas verificadas y sin secretos en logs |
+| `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | DONE | `src/smoke/apiSmoke.test.ts` verifica respuestas y ausencia de secretos en respuestas/logs; `pnpm --filter @pasanaku/api test` → **17 passed, 0 failed** |
 | `PAS-05` | Auditoría i18n español/inglés; español por defecto; claves faltantes | `@velizjhamil` | TODO | DoD: `pnpm typecheck` + `pnpm build` y capturas/esquema de flujo |
 | `PAS-06` | Estados de error de Wallet Adapter y banner “token de prueba, no USDC oficial” | `@velizjhamil` | TODO | DoD: mensajes claros en es/en y sin fraude visual |
 | `PAS-07` | Checklist manual de demo UAGRM en navegador con firmas visibles | `@velizjhamil` | TODO | Depende de `PAS-01` para Devnet; puede ensayarse local |
@@ -86,7 +86,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 | `PAS-09` | PASANAKU Intelligence (backend): integrar Firecrawl (scrape/extract), normalizar acuerdo → JSON validado | `@zzzRaxx` | MERGEADO (#7), pendiente prueba de acuerdo real | Scrape real ejecutado vía MCP (artículo público RFI). Falta probar un acuerdo público real con revisión humana antes de crear grupo; input tratado como no confiable |
 | `PAS-10` | UI de AI + Firecrawl: chat de configuración, vista previa/editable del JSON y confirmación explícita antes de firmar | `@velizjhamil` | MERGEADO (#8) | `typecheck`/`build` verificados en `main`; textos es/en, sin credenciales en frontend y firma nunca automática |
 | `PAS-11` | Documentar integraciones Groq/Firecrawl en `README.md` (narrativa, seguridad y comandos) | `@pierredevv` | MERGEADO (#9) | Sin claims de premios acumulables ni de verificación legal; credenciales solo backend |
-| `PAS-12` | Endpoint de estado on-chain para el agente (issue #10) | `@zzzRaxx` | MERGEADO (#13) | `GET /api/agent/groups/:groupId` decodifica `Group`/`Round`/`Member`/`PreContribution` con el IDL generado; verificado en validador local (HTTP 200, 404 y 400) sin Supabase ni firma; `pnpm --filter @pasanaku/api typecheck` y `test` → **13 passed, 0 failed** |
+| `PAS-12` | Endpoint de estado on-chain para el agente (issue #10) | `@zzzRaxx` | MERGEADO (#13) | `GET /api/agent/groups/:groupId` decodifica `Group`/`Round`/`Member`/`PreContribution` con el IDL generado; verificado en validador local (HTTP 200, 404 y 400) sin Supabase ni firma; `pnpm --filter @pasanaku/api typecheck` y `test` → **17 passed, 0 failed** |
 
 ---
 

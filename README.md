@@ -128,9 +128,9 @@ confirmación explícita → firma en la wallet. Ver `docs/demo-flow.md`.
 pnpm --filter @pasanaku/api test
 ```
 
-Resultado ejecutado: **13 passed, 0 failed** con mocks, una transacción unsigned real construida
-contra RPC de Devnet y decodificación real de cuentas con el IDL generado. Con credenciales reales en
-`.env` también se verificó:
+Resultado ejecutado: **17 passed, 0 failed** con mocks, una transacción unsigned real construida
+contra RPC de Devnet, decodificación real de cuentas con el IDL generado y smoke tests HTTP de las
+rutas auxiliares. Con credenciales reales en `.env` también se verificó:
 
 - `POST /api/agent/parse` con Groq → **200**; grupo de 5 personas, aporte 20, frecuencia mensual,
   posición 3, pozo 100 y 5 rondas derivados en backend.

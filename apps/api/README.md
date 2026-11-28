@@ -45,3 +45,9 @@ las variables de entorno `RPC` y `PROGRAM_ID` del backend.
 pnpm --filter @pasanaku/api typecheck
 pnpm --filter @pasanaku/api test
 ```
+
+Los smoke tests (`src/smoke/apiSmoke.test.ts`) levantan la app en un puerto efímero y verifican
+`GET /api/health`, `GET /api/groups/:id/history`, `GET /api/invitations?wallet=` y
+`PUT /api/users/:wallet`. Comprueban códigos de respuesta y que ni las respuestas ni los logs de
+`requestLogger`/`errorHandler` contienen credenciales del servidor. Con Supabase omitido, las rutas
+auxiliares responden `503 SUPABASE_NOT_CONFIGURED`; los parámetros inválidos responden `400`.
