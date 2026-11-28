@@ -13,6 +13,7 @@ import { TransactionHistory } from './pages/TransactionHistory';
 import { matchRoute, usePath } from './utils/router';
 
 function Routes() {
+  const { t } = useI18n();
   const path = usePath();
   const groupRoute = matchRoute(path, '/groups/:id');
 
@@ -25,7 +26,7 @@ function Routes() {
   if (path === '/my-groups') return <MyGroups />;
   if (path === '/history') return <TransactionHistory />;
   if (path === '/profile') return <Profile />;
-  return <EmptyState title="404" description="Page not found" />;
+  return <EmptyState title="404" description={t('common.pageNotFound')} />;
 }
 
 export function App() {

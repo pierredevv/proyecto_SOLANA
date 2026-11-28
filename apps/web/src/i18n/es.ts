@@ -43,6 +43,16 @@ export const es = {
       'Todos los importes, estados y turnos se leen directamente de las cuentas on-chain.',
     complementaryData: 'Dato complementario del índice; la verdad financiera está on-chain.',
     empty: 'Nada por aquí todavía',
+    pageNotFound: 'Página no encontrada',
+  },
+  status: {
+    Created: 'Creado',
+    Filling: 'Formando',
+    Ready: 'Listo',
+    Active: 'Activo',
+    PayoutReady: 'Pago listo',
+    Completed: 'Finalizado',
+    Cancelled: 'Cancelado',
   },
   nav: {
     home: 'Inicio',
@@ -56,6 +66,8 @@ export const es = {
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
     language: 'Idioma',
+    mainNavigation: 'Navegación principal',
+    mobileNavigation: 'Navegación móvil',
   },
   landing: {
     heroKicker: 'AHORRO COLECTIVO EN SOLANA',
