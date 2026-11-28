@@ -22,7 +22,7 @@ No cambiar este estado a “deployed”, “confirmed” o “tested” sin evid
 | Devnet | **Deploy y demo pendientes**: el deployer tiene 0 SOL y el faucet devolvió rate limit |
 | Supabase | **Omitido por decisión del usuario**: no reutilizar el proyecto de tickets del MCP |
 | AI / Firecrawl | **Implementado, verificado con credenciales reales y mergeado en `main`** (PRs #7, #8 y #9). Falta probar la extracción de un acuerdo público real |
-| Estado on-chain (issue #10) | Endpoint `GET /api/agent/groups/:groupId` implementado y verificado en validador local: HTTP 200 con cuentas decodificadas por el IDL; respuestas 404/400 en casos inválidos. Pendiente de PR |
+| Estado on-chain (issue #10) | Endpoint `GET /api/agent/groups/:groupId` implementado y verificado en validador local: HTTP 200 con cuentas decodificadas por el IDL; respuestas 404/400 en casos inválidos. MERGEADO (#13) |
 | Commit inicial | `be8e1b2` — `feat: initial PASANAKU monorepo` |
 
 Program ID: `6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`
@@ -86,7 +86,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 | `PAS-09` | PASANAKU Intelligence (backend): integrar Firecrawl (scrape/extract), normalizar acuerdo → JSON validado | `@zzzRaxx` | MERGEADO (#7), pendiente prueba de acuerdo real | Scrape real ejecutado vía MCP (artículo público RFI). Falta probar un acuerdo público real con revisión humana antes de crear grupo; input tratado como no confiable |
 | `PAS-10` | UI de AI + Firecrawl: chat de configuración, vista previa/editable del JSON y confirmación explícita antes de firmar | `@velizjhamil` | MERGEADO (#8) | `typecheck`/`build` verificados en `main`; textos es/en, sin credenciales en frontend y firma nunca automática |
 | `PAS-11` | Documentar integraciones Groq/Firecrawl en `README.md` (narrativa, seguridad y comandos) | `@pierredevv` | MERGEADO (#9) | Sin claims de premios acumulables ni de verificación legal; credenciales solo backend |
-| `PAS-12` | Endpoint de estado on-chain para el agente (issue #10) | `@zzzRaxx` | EN REVISIÓN (`feature/sara/onchain-status`) | `GET /api/agent/groups/:groupId` decodifica `Group`/`Round`/`Member`/`PreContribution` con el IDL generado; verificado en validador local (HTTP 200, 404 y 400) sin Supabase ni firma; `pnpm --filter @pasanaku/api typecheck` y `test` → **13 passed, 0 failed** |
+| `PAS-12` | Endpoint de estado on-chain para el agente (issue #10) | `@zzzRaxx` | MERGEADO (#13) | `GET /api/agent/groups/:groupId` decodifica `Group`/`Round`/`Member`/`PreContribution` con el IDL generado; verificado en validador local (HTTP 200, 404 y 400) sin Supabase ni firma; `pnpm --filter @pasanaku/api typecheck` y `test` → **13 passed, 0 failed** |
 
 ---
 
