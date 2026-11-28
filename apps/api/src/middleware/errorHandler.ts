@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { ZodError } from "zod";
 import { env } from "../config/env.js";
 
 export class HttpError extends Error {
@@ -20,19 +21,21 @@ export function notFoundHandler(_req: Request, res: Response) {
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   const isHttp = err instanceof HttpError;
-  const status = isHttp ? err.status : 500;
-  const code = isHttp ? err.code : "INTERNAL_ERROR";
-  const message = isHttp ? err.message : "Internal server error";
+  const isZod = err instanceof ZodError;
+  const status = isHttp ? err.status : isZod ? 400 : 500;
+  const code = isHttp ? err.code : isZod ? "VALIDATION_ERROR" : "INTERNAL_ERROR";
+  const message = isHttp ? err.message : isZod ? "Invalid request data" : "Internal server error";
 
   const payload: Record<string, unknown> = {
     error: {
       code,
       message,
       ...(isHttp && err.details !== undefined ? { details: err.details } : {}),
+      ...(isZod ? { details: err.flatten() } : {}),
     },
   };
 
-  if (!isHttp && env.NODE_ENV !== "production") {
+  if (!isHttp && !isZod && env.NODE_ENV !== "production") {
     payload.error = {
       ...(payload.error as Record<string, unknown>),
       stack: err instanceof Error ? err.stack : undefined,
@@ -40,7 +43,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   }
 
   if (env.NODE_ENV !== "production") {
-    console.error("[error]", err);
+    // Log the classification only. Never dump raw errors: they may contain
+    // upstream URLs, headers or credentials from optional integrations.
+    console.error(`[error] ${code} ${message}`);
   }
 
   res.status(status).json(payload);
