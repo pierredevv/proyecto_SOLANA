@@ -41,6 +41,12 @@ export function App() {
         {t('common.details')}
       </button>
       <Header />
+      <div
+        role="note"
+        className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-800"
+      >
+        {t('common.testTokenBanner')}
+      </div>
       <main
         id="main-content"
         tabIndex={-1}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { config } from '../config';
 import { useI18n } from '../contexts/I18nContext';
 import { useWallet } from '../contexts/WalletContext';
+import { useWalletError } from '../hooks/useWalletError';
 import { explorerAddressUrl } from '../services/solana/format';
 import { shortAddress } from '../utils/errors';
 import { cn } from '../utils/cn';
@@ -11,7 +12,8 @@ import { Button } from './Button';
 
 export function WalletButton({ compact = false }: { compact?: boolean }) {
   const { t } = useI18n();
-  const { connected, connecting, publicKey, disconnect } = useWallet();
+  const { connected, connecting, publicKey, disconnect, wallets } = useWallet();
+  const walletError = useWalletError();
   const { setVisible } = useWalletModal();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -27,10 +29,28 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
   }, [open]);
 
   if (!connected || !publicKey) {
+    const message =
+      wallets.length === 0
+        ? t('wallet.notDetected')
+        : walletError
+          ? t(walletError)
+          : null;
     return (
-      <Button size={compact ? 'sm' : 'md'} onClick={() => setVisible(true)} loading={connecting}>
-        {connecting ? t('common.connecting') : t('common.connectWallet')}
-      </Button>
+      <div className="flex flex-col items-end gap-1">
+        <Button
+          size={compact ? 'sm' : 'md'}
+          onClick={() => setVisible(true)}
+          loading={connecting}
+          title={t('wallet.openModal')}
+        >
+          {connecting ? t('common.connecting') : t('common.connectWallet')}
+        </Button>
+        {message ? (
+          <p role="status" className="max-w-56 text-right text-[11px] leading-tight text-red-700">
+            {message}
+          </p>
+        ) : null}
+      </div>
     );
   }
 
@@ -89,6 +109,7 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             role="menuitem"
+            aria-label={t('wallet.disconnectTitle')}
             className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
             onClick={() => {
               setOpen(false);
@@ -97,6 +118,9 @@ export function WalletButton({ compact = false }: { compact?: boolean }) {
           >
             {t('common.disconnect')}
           </button>
+          <p className="mt-1 border-t border-line px-3 pt-2 text-[11px] leading-snug text-ink-muted">
+            {t('wallet.networkHint', { network: config.network })}
+          </p>
         </div>
       ) : null}
     </div>

@@ -41,8 +41,10 @@ hay una preferencia guardada válida.
 | `t()` aceptaba cualquier `string` | `I18nContext` tipaba `t: (key: string) => string`, por lo que las claves dinámicas escapaban del chequeo de tipos. | `t: (key: TranslationKey) => string`; el typecheck ahora valida también `status.${GroupStatusName}`. |
 
 Paridad antes y después: **304 claves en `es` / 304 en `en`**, sin claves faltantes ni sobrantes.
-Tras las correcciones: **314 claves por idioma** (7 estados, `common.pageNotFound` y dos
-`aria-label` nuevos), con paridad exacta verificada por el test de auditoría.
+Tras las correcciones de PAS-05: **314 claves por idioma** (7 estados, `common.pageNotFound` y dos
+`aria-label` nuevos), con paridad exacta verificada por el test de auditoría. Tras PAS-06 hay
+**316 claves por idioma** (se añadieron el banner del token y la pista de red), también con paridad
+exacta.
 
 ## Verificación ejecutada
 

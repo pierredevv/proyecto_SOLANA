@@ -59,10 +59,38 @@ export function classifyError(error: unknown): TranslationKey {
   if (isWalletRejection(error)) return 'tx.rejected';
   if (isInsufficientFunds(error)) return 'wallet.insufficientSol';
   const message = errorMessage(error);
+  if (/insufficient (token|spl)|insufficient balance for (this )?token/i.test(message)) {
+    return 'wallet.insufficientTokens';
+  }
   for (const [pattern, key] of ERROR_PATTERNS) {
     if (pattern.test(message)) return key;
   }
   if (/custom program error/i.test(message)) return 'tx.failed';
+  return 'tx.unknownError';
+}
+
+/**
+ * Wallet Adapter connection/selection errors are shown as localized messages.
+ * Only safe classification is exposed: the raw adapter error is never rendered,
+ * since it may contain provider URLs or request details.
+ */
+export function classifyWalletError(error: unknown): TranslationKey {
+  if (isWalletRejection(error)) return 'tx.rejected';
+  const message = errorMessage(error);
+  if (
+    /no (compatible |supported )?wallet|wallet not (found|detected|installed)|wallet .*not installed|not installed/i.test(
+      message,
+    )
+  ) {
+    return 'wallet.notDetected';
+  }
+  if (/wrong network|network mismatch|unsupported network|incorrect network|chain id/i.test(message)) {
+    return 'wallet.wrongNetwork';
+  }
+  if (/insufficient (token|spl)|insufficient balance for (this )?token/i.test(message)) {
+    return 'wallet.insufficientTokens';
+  }
+  if (isInsufficientFunds(error)) return 'wallet.insufficientSol';
   return 'tx.unknownError';
 }
 
