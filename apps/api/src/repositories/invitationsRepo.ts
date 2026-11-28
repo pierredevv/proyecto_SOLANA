@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "../config/supabase.js";
+import { getSupabaseAdmin } from "../config/supabase.js";
 
 export type InvitationRow = {
   code: string;
@@ -17,7 +17,7 @@ export async function createInvitation(input: {
   expires_at?: string | null;
   max_uses?: number;
 }) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("invitations")
     .insert({
       code: input.code,
@@ -35,7 +35,7 @@ export async function createInvitation(input: {
 }
 
 export async function getInvitationByCode(code: string) {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("invitations")
     .select("code, group_pda, created_by, expires_at, max_uses, uses, created_at")
     .eq("code", code)
@@ -46,7 +46,7 @@ export async function getInvitationByCode(code: string) {
 }
 
 export async function listInvitationsByWallet(wallet: string): Promise<InvitationRow[]> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("invitations")
     .select("code, group_pda, created_by, expires_at, max_uses, uses, created_at")
     .eq("created_by", wallet)

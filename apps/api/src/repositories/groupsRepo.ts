@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "../config/supabase.js";
+import { getSupabaseAdmin } from "../config/supabase.js";
 
 export type GroupMetadataRow = {
   group_pda: string;
@@ -12,7 +12,7 @@ export type GroupMetadataRow = {
 };
 
 export async function listGroupMetadata(limit = 50, offset = 0): Promise<GroupMetadataRow[]> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("group_metadata")
     .select("group_pda, group_id, creator_wallet, name, description, frequency, created_at, updated_at")
     .order("created_at", { ascending: false })
@@ -23,7 +23,7 @@ export async function listGroupMetadata(limit = 50, offset = 0): Promise<GroupMe
 }
 
 export async function getGroupMetadataByPda(groupPda: string): Promise<GroupMetadataRow | null> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("group_metadata")
     .select("group_pda, group_id, creator_wallet, name, description, frequency, created_at, updated_at")
     .eq("group_pda", groupPda)
@@ -36,7 +36,7 @@ export async function getGroupMetadataByPda(groupPda: string): Promise<GroupMeta
 export async function getGroupMetadataByGroupId(groupId: number | string): Promise<GroupMetadataRow | null> {
   const gid = typeof groupId === "string" ? Number(groupId) : groupId;
   if (!Number.isFinite(gid)) return null;
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("group_metadata")
     .select("group_pda, group_id, creator_wallet, name, description, frequency, created_at, updated_at")
     .eq("group_id", gid)

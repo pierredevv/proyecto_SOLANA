@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "../config/supabase.js";
+import { getSupabaseAdmin } from "../config/supabase.js";
 
 export type EventIndexRow = {
   signature: string;
@@ -11,7 +11,7 @@ export type EventIndexRow = {
 };
 
 export async function listEventsByGroupPda(groupPda: string, limit = 200): Promise<EventIndexRow[]> {
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from("event_index")
     .select("signature, group_pda, event_name, slot, block_time, payload, created_at")
     .eq("group_pda", groupPda)
@@ -25,13 +25,13 @@ export async function listEventsByGroupPda(groupPda: string, limit = 200): Promi
 export async function listEventsByWallet(wallet: string, limit = 100): Promise<EventIndexRow[]> {
   const columns = "signature, group_pda, event_name, slot, block_time, payload, created_at";
   const [asMember, asContributor] = await Promise.all([
-    supabaseAdmin
+    getSupabaseAdmin()
       .from("event_index")
       .select(columns)
       .filter("payload->>member", "eq", wallet)
       .order("slot", { ascending: true })
       .limit(limit),
-    supabaseAdmin
+    getSupabaseAdmin()
       .from("event_index")
       .select(columns)
       .filter("payload->>contributor", "eq", wallet)
@@ -55,7 +55,7 @@ export async function upsertEventIndex(row: {
   block_time?: number | string | null;
   payload: Record<string, unknown>;
 }) {
-  const { error } = await supabaseAdmin
+  const { error } = await getSupabaseAdmin()
     .from("event_index")
     .upsert(
       {
