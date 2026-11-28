@@ -288,3 +288,12 @@ Hasta ese momento, el estado oficial sigue siendo: **implementado y probado loca
 ### 9.5 Prioridad
 
 El protocolo y las transacciones verificables siguen siendo la fuente de verdad. AI y Firecrawl son capas de coordinación: no reemplazan ni simulan estado on-chain. Si hay conflicto de tiempo, se prioriza contrato y deploy sobre integraciones opcionales.
+
+### 9.6 Override de propiedad para `PAS-08`/`PAS-09`/`PAS-10`
+
+El usuario `@pierredevv`, como lead del proyecto, autorizó explícitamente al agente de AI a implementar estas tres tareas aunque los archivos pertenecen a `@zzzRaxx` y `@velizjhamil`. Condiciones:
+
+- El agente trabaja en ramas separadas por dueño: `feature/sara/agentic-ai`, `feature/jhamil/ai-assistant-ui`.
+- Cada cambio se abre como PR a `main` referenciando su issue; `@zzzRaxx` y `@velizjhamil` son los revisores naturales.
+- El override es **temporal y específico** para estas tareas; no modifica la tabla de propiedad permanente.
+- Proveedor AI confirmado por el usuario: **Groq** (`GROQ_API_KEY`).
