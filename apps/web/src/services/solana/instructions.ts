@@ -11,6 +11,7 @@ import {
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
+  createAssociatedTokenAccountIdempotentInstruction,
   createAssociatedTokenAccountInstruction,
   getAssociatedTokenAddressSync,
 } from '@solana/spl-token';
@@ -82,7 +83,8 @@ export async function buildInitializeGroup(
 ): Promise<TransactionInstruction[]> {
   const mint = params.mint;
   const tokenProgram = await tokenProgramForMint(ctx, mint);
-  const [group] = findGroupPda(programId(ctx), params.groupId.toNumber());
+  // group_id is a u64 (CreateGroup generates ~58-bit ids); BN.toNumber() throws above 53 bits.
+  const [group] = findGroupPda(programId(ctx), BigInt(params.groupId.toString()));
   const [vaultAuthority] = findVaultAuthorityPda(programId(ctx), group);
   const vault = findVaultAta(programId(ctx), group, mint);
 
@@ -106,7 +108,7 @@ export async function buildInitializeGroup(
     systemProgram: SystemProgram.programId,
   });
 
-  return builder.instructions();
+  return builder.instruction().then((ix) => [ix]);
 }
 
 /** join_group(accepted_conditions) — the UI checkbox is an explicit on-chain argument. */
@@ -123,7 +125,7 @@ export async function buildJoinGroup(
       member,
       systemProgram: SystemProgram.programId,
     })
-    .instructions();
+    .instruction().then((ix) => [ix]);
 }
 
 /** pre_contribute() — voluntary, refundable contribution before start_group. */
@@ -152,7 +154,7 @@ export async function buildPreContribute(
       tokenProgram,
       systemProgram: SystemProgram.programId,
     })
-    .instructions();
+    .instruction().then((ix) => [ix]);
 
   return [...ataIx, ...preIx];
 }
@@ -189,7 +191,7 @@ export async function buildStartGroup(
       systemProgram: SystemProgram.programId,
     })
     .remainingAccounts(remainingAccounts)
-    .instructions();
+    .instruction().then((ix) => [ix]);
 }
 
 /** deposit(round_number) */
@@ -218,7 +220,7 @@ export async function buildDeposit(
       vaultAuthority,
       tokenProgram,
     })
-    .instructions();
+    .instruction().then((ix) => [ix]);
 
   return [...ataIx, ...depositIx];
 }
@@ -243,7 +245,16 @@ export async function buildReleasePayout(
   const vault = findVaultAta(programId(ctx), group.publicKey, group.mint);
   const [vaultAuthority] = findVaultAuthorityPda(programId(ctx), group.publicKey);
 
-  const ataIx = await ensureAtaInstructions(ctx, beneficiary, group.mint, tokenProgram);
+  // Always prepend CreateIdempotent: no RPC pre-check, and no race if the ATA is
+  // created or closed between building and sending the payout transaction.
+  const ataIx = createAssociatedTokenAccountIdempotentInstruction(
+    ctx.authority,
+    beneficiaryAta,
+    beneficiary,
+    group.mint,
+    tokenProgram,
+    ASSOCIATED_TOKEN_PROGRAM_ID,
+  );
   const releaseIx = await method(ctx, 'releasePayout', roundNumber)
     .accounts({
       caller: ctx.authority,
@@ -259,9 +270,9 @@ export async function buildReleasePayout(
       tokenProgram,
       systemProgram: SystemProgram.programId,
     })
-    .instructions();
+    .instruction().then((ix) => [ix]);
 
-  return [...ataIx, ...releaseIx];
+  return [ataIx, ...releaseIx];
 }
 
 /** cancel_group() — creator only, before start. */
@@ -271,7 +282,7 @@ export async function buildCancelGroup(
 ): Promise<TransactionInstruction[]> {
   return method(ctx, 'cancelGroup')
     .accounts({ creator: ctx.authority, group: group.publicKey })
-    .instructions();
+    .instruction().then((ix) => [ix]);
 }
 
 /** refund_contribution() — only the original contributor, after cancellation. */
@@ -297,7 +308,7 @@ export async function buildRefundContribution(
       vaultAuthority,
       tokenProgram,
     })
-    .instructions();
+    .instruction().then((ix) => [ix]);
 
   return [...ataIx, ...refundIx];
 }
