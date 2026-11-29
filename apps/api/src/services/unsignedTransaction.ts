@@ -9,7 +9,7 @@ import { frequencyToCode } from "../agent/format.js";
 import { connection } from "./solanaReader.js";
 
 // Canonical program IDs come from @solana/spl-token instead of hardcoded literals.
-const FALLBACK_PROGRAM_ID = "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5";
+const FALLBACK_PROGRAM_ID = "XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw";
 
 type IdlLike = {
   address?: string;

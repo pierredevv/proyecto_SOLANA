@@ -99,7 +99,8 @@ export type AccountMetaInput = {
 export type InstructionBuilder = {
   accounts: (accounts: Record<string, unknown>) => InstructionBuilder;
   remainingAccounts: (accounts: AccountMetaInput[]) => InstructionBuilder;
-  instructions: () => Promise<TransactionInstruction[]>;
+  /** Anchor 0.32 MethodsBuilder exposes `instruction()` (singular); there is no `instructions()`. */
+  instruction: () => Promise<TransactionInstruction>;
 };
 
 export type InstructionFactory = (

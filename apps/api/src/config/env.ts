@@ -31,12 +31,23 @@ const EnvSchema = z.object({
   GROQ_API_URL: z.string().url().default("https://api.groq.com/openai/v1"),
   FIRECRAWL_API_KEY: optionalText,
   FIRECRAWL_API_URL: z.string().url().default("https://api.firecrawl.dev/v2"),
+  // Auxiliary store backend. "memory" is a local-development fallback when no
+  // Supabase project is available: data lives in the process and is lost on restart.
+  PASANAKU_DB: z.preprocess(emptyToUndefined, z.enum(["supabase", "memory"]).default("supabase")),
+}).superRefine((value, ctx) => {
+  if (value.PASANAKU_DB === "memory" && value.NODE_ENV === "production") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["PASANAKU_DB"],
+      message: "PASANAKU_DB=memory is for local development only and is not allowed in production",
+    });
+  }
 });
 
 export type Env = z.infer<typeof EnvSchema>;
 
-function parseEnv(): Env {
-  const parsed = EnvSchema.safeParse(process.env);
+export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = EnvSchema.safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid environment variables: ${issues}`);

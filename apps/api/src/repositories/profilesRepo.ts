@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "../config/supabase.js";
+import { memoryProfiles, useMemoryStore } from "./memoryStore.js";
 
 export type ProfileRow = {
   wallet: string;
@@ -10,6 +11,7 @@ export type ProfileRow = {
 };
 
 export async function getProfileByWallet(wallet: string): Promise<ProfileRow | null> {
+  if (useMemoryStore()) return memoryProfiles.byWallet(wallet);
   const { data, error } = await getSupabaseAdmin()
     .from("profiles")
     .select("wallet, display_name, bio, locale, created_at, updated_at")
@@ -24,6 +26,7 @@ export async function upsertProfile(
   wallet: string,
   patch: { display_name: string | null; bio: string | null; locale: "es" | "en" },
 ): Promise<ProfileRow> {
+  if (useMemoryStore()) return memoryProfiles.upsert(wallet, patch);
   const { data, error } = await getSupabaseAdmin()
     .from("profiles")
     .upsert(

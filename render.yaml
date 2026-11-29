@@ -1,0 +1,39 @@
+# Render Blueprint for the PASANAKU API (apps/api). See docs/hosting.md.
+# The API is started with tsx because packages/shared emits extensionless ESM
+# imports that plain `node dist/index.js` cannot resolve.
+services:
+  - type: web
+    name: pasanaku-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @pasanaku/shared build
+    startCommand: cd apps/api && node --import tsx src/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: COREPACK_ENABLE_DOWNLOAD_PROMPT
+        value: "0"
+      - key: RPC
+        value: https://api.devnet.solana.com
+      - key: PROGRAM_ID
+        value: XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw
+      - key: PASANAKU_TEST_MINT
+        value: 4oLiZGnyYZ5UF4QyVYCcD3SkqYMPePhTErqA1bg6VmxL
+      # Public URL of the Vercel deployment, e.g. https://pasanaku.vercel.app
+      - key: CORS_ORIGIN
+        sync: false
+      # Optional. Without them the auxiliary routes answer 503 (PASANAKU_DB=memory is
+      # rejected when NODE_ENV=production).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FIRECRAWL_API_KEY
+        sync: false

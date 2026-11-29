@@ -8,7 +8,8 @@ function normalizeNetwork(value: string | undefined): SolanaNetwork {
   return 'devnet';
 }
 
-const env = import.meta.env;
+// `import.meta.env` only exists under Vite; fall back to an empty env so node:test can import this module.
+const env = import.meta.env ?? ({} as ImportMetaEnv);
 
 export const config = {
   network: normalizeNetwork(env.VITE_SOLANA_NETWORK),

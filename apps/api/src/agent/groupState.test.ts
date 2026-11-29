@@ -8,7 +8,7 @@ import { PublicKey } from "@solana/web3.js";
 import { groupStatusParamsSchema } from "../controllers/agentController.js";
 import { frequencyName, pendingWalletsForRound, statusName } from "../services/groupStateService.js";
 
-const PROGRAM_ID = "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5";
+const PROGRAM_ID = "XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw";
 const WALLET_A = "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5";
 const WALLET_B = "So11111111111111111111111111111111111111112";
 const WALLET_C = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";

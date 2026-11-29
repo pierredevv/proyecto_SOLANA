@@ -1,3 +1,4 @@
+import './polyfills';
 import '@solana/wallet-adapter-react-ui/styles.css';
 import './index.css';
 

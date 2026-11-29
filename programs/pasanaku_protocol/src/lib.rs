@@ -24,7 +24,7 @@ pub(crate) use instructions::{
     start_group::__client_accounts_start_group,
 };
 
-declare_id!("6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5");
+declare_id!("XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw");
 
 #[program]
 pub mod pasanaku_protocol {
