@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/pasanaku_protocol.json`.
  */
 export type PasanakuProtocol = {
-  "address": "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5",
+  "address": "XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw",
   "metadata": {
     "name": "pasanakuProtocol",
     "version": "0.1.0",

@@ -5,10 +5,10 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-pasanaku_protocol = "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5"
+pasanaku_protocol = "XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw"
 
 [programs.localnet]
-pasanaku_protocol = "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5"
+pasanaku_protocol = "XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw"
 
 [registry]
 url = "https://api.anchorregistry.com/"
@@ -17,8 +17,10 @@ url = "https://api.anchorregistry.com/"
 cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
-[test]
-startup_wait = 120000
-
 [scripts]
 test = "pnpm exec tsx tests/pasanaku_protocol.ts"
+
+[test]
+startup_wait = 120000
+shutdown_wait = 2000
+upgradeable = false
