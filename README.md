@@ -80,6 +80,7 @@ payout invertido al iniciar (`InvalidPayoutOrder`) y prefund inválido (`Invalid
 
 3 participantes · 10 tokens de prueba por ronda · 3 rondas · 30 tokens por pago · 90 tokens
 movilizados. Orden: Ana → Carlos → María. Ver `docs/demo-flow.md`.
+Handoff operativo para continuar Devnet y el desarrollo general: `docs/jhamil.md`.
 
 ## PASANAKU AI y PASANAKU Intelligence
 

@@ -38,7 +38,7 @@ Regla financiera: la blockchain es la única fuente de verdad. El backend no tie
 |---|---|---|---|---|
 | Dev 1 | `@pierredevv` | Pierre Plantarrosa Bejarano | Blockchain, DevOps e integración | `programs/**`, `tests/**`, `scripts/devnet/**`, `Anchor.toml`, `packages/shared/src/generated/**`, `package.json`, `pnpm-lock.yaml`, `README.md`, `AGENTS.md`, sección Solana de `.env.example` |
 | Dev 2 | `@zzzRaxx` | Sara Raquel Sahonero Salas | Backend, Supabase y API | `apps/api/**`, `supabase/**`, documentación nueva de API/DB |
-| Dev 3 | `@velizjhamil` | Jhamil Veliz Loayza | Frontend, UX e i18n | `apps/web/**`, `docs/demo-flow.md` |
+| Dev 3 | `@velizjhamil` | Jhamil Veliz Loayza | Frontend, UX e i18n; ejecución Devnet y continuidad general | `apps/web/**`, `docs/demo-flow.md`, `docs/jhamil.md` |
 
 **Regla de propiedad:** si necesitas cambiar un archivo que no es tuyo, no lo edites directamente. Abre un issue/PR sugiriendo el cambio y etiqueta al dueño.
 
@@ -63,6 +63,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 
 /apps/web/          @velizjhamil
 /docs/demo-flow.md  @velizjhamil
+/docs/jhamil.md     @velizjhamil
 
 /README.md          @pierredevv
 /AGENTS.md          @pierredevv
@@ -75,7 +76,7 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 
 | ID | Tarea | Dueño | Estado | Dependencia / Definition of Done |
 |---|---|---|---|---|
-| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@pierredevv` | **BLOCKED** | Preparación verificada el 2026-11-28 (`docs/deployment.md`): deployer y 3 wallets con 0 SOL, programa no encontrado en Devnet, toolchain e IDL sincronizado. Sin deploy ni firmas. DoD: `solana program show` exitoso + firmas reales copiadas |
+| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@velizjhamil` | **BLOCKED** | Preparación verificada el 2026-11-28 (`docs/deployment.md`): deployer y 3 wallets con 0 SOL, programa no encontrado en Devnet, toolchain e IDL sincronizado. Handoff paso a paso en `docs/jhamil.md`. Sin deploy ni firmas. DoD: `solana program show` exitoso + firmas reales copiadas |
 | `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | DONE | Checklist en `docs/deployment.md` secciones 1-5; `pnpm test:contract` → **18 passed, 0 failed** |
 | `PAS-03` | Crear proyecto Supabase **dedicado**, aplicar `supabase/migrations/0001_auxiliary_schema.sql`, verificar RLS/advisors | `@zzzRaxx` | **DONE** (2026-11-28) | Proyecto `kmolrjyufivitnbrwqyz`, migración `0001`, 4 tablas con RLS, `db lint` sin errores, advisors de performance sin issues y 2 WARN de plataforma por `rls_auto_enable()`. Service role key solo en `.env` local; smoke de API contra Supabase real → **17 passed, 0 failed** sin secretos en respuestas ni logs; datos de prueba eliminados. Detalle en `docs/supabase-setup.md` |
 | `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | MERGEADO (#14) | `src/smoke/apiSmoke.test.ts` verifica respuestas y ausencia de secretos en respuestas/logs; `pnpm --filter @pasanaku/api test` → **17 passed, 0 failed** |
@@ -235,7 +236,7 @@ pnpm anchor:build && pnpm idl:sync && git diff --exit-code
 
 ## 8. Próximo hito
 
-Cuando el usuario confirme el fondeo Devnet, `@pierredevv` ejecuta `PAS-01` y solo entonces se actualiza `docs/deployment.md` con:
+Cuando el usuario confirme el fondeo Devnet, `@velizjhamil` ejecuta `PAS-01` siguiendo `docs/jhamil.md` y solo entonces se actualiza `docs/deployment.md` con:
 
 - Program ID verificado con `solana program show`.
 - Mint de prueba usado.
