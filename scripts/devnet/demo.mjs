@@ -80,7 +80,8 @@ const members = [ana, carlos, maria];
 const names = ['Ana', 'Carlos', 'María'];
 
 const provider = new AnchorProvider(connection, new Wallet(ana), { commitment: 'confirmed' });
-const program = new Program(idl, new PublicKey(programIdText), provider);
+// Anchor 0.30+ signature is Program(idl, provider); the program id comes from idl.address.
+const program = new Program({ ...idl, address: new PublicKey(programIdText).toBase58() }, provider);
 const programId = program.programId;
 const mint = new PublicKey(mintText);
 const contribution = new BN(10_000_000); // 10 tokens, 6 decimals
