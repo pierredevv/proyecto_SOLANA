@@ -19,13 +19,13 @@ No cambiar este estado a “deployed”, “confirmed” o “tested” sin evid
 | IDL | Generado y sincronizado en `packages/shared/src/generated/` |
 | Pruebas Anchor locales | **18 passed, 0 failed** (`pnpm test:contract`) |
 | Typecheck / build | Verificados en `shared`, `web` y `api` |
-| Devnet | **Deploy y demo pendientes**: el deployer tiene 0 SOL y el faucet devolvió rate limit |
+| Devnet | **Desplegado y demo ejecutada** (2026-11-29): `solana program show` exitoso y 17 firmas `Finalized` del script `pnpm demo:devnet`; detalle en `docs/deployment.md` |
 | Supabase | **Configurado y probado** (`kmolrjyufivitnbrwqyz`): migración `0001` aplicada, RLS verificado, service role key solo en `.env` local y smoke de API **17 passed, 0 failed**. No se usa el proyecto del MCP; detalle en `docs/supabase-setup.md` |
 | AI / Firecrawl | **Implementado, verificado con credenciales reales y mergeado en `main`** (PRs #7, #8 y #9). Prueba con fuente pública documentada en `docs/firecrawl-real-source-review.md` |
 | Estado on-chain (issue #10) | Endpoint `GET /api/agent/groups/:groupId` implementado y verificado en validador local: HTTP 200 con cuentas decodificadas por el IDL; respuestas 404/400 en casos inválidos. MERGEADO (#13) |
 | Commit inicial | `be8e1b2` — `feat: initial PASANAKU monorepo` |
 
-Program ID: `6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`
+Program ID: `XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw`
 Token de demo: mint SPL propio de 6 decimales, etiqueta **USDC Test (PASANAKU)**. **No es USDC oficial.**
 
 Regla financiera: la blockchain es la única fuente de verdad. El backend no tiene claves ni autoridad para mover fondos.
@@ -76,13 +76,13 @@ Aún no creado en `.github/`; cuando se añada, debe contener:
 
 | ID | Tarea | Dueño | Estado | Dependencia / Definition of Done |
 |---|---|---|---|---|
-| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@velizjhamil` | **BLOCKED** | Preparación verificada el 2026-11-28 (`docs/deployment.md`): deployer y 3 wallets con 0 SOL, programa no encontrado en Devnet, toolchain e IDL sincronizado. Handoff paso a paso en `docs/jhamil.md`. Sin deploy ni firmas. DoD: `solana program show` exitoso + firmas reales copiadas |
+| `PAS-01` | Desplegar en Devnet, ejecutar `pnpm devnet:setup` y `pnpm demo:devnet`, verificar firmas en Explorer y actualizar `docs/deployment.md` | `@velizjhamil` | **DONE** | 2026-11-29: Program ID nuevo `XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw` desplegado (authority `5be7h7BQH5DXzTf18FezcXBnhUgM3PAzrabL1AXFZ3Hn`), `solana program show` exitoso, mint de prueba `4oLiZGnyYZ5UF4QyVYCcD3SkqYMPePhTErqA1bg6VmxL`, demo con 17 firmas `Finalized` registradas en `docs/demo-flow.md`. Evidencia en `docs/deployment.md` |
 | `PAS-02` | Crear script/checklist de deploy reproducible y añadir tests negativos extra (cancelación no autorizada, orden de payout inválido, prefund inválido) | `@pierredevv` | DONE | Checklist en `docs/deployment.md` secciones 1-5; `pnpm test:contract` → **18 passed, 0 failed** |
 | `PAS-03` | Crear proyecto Supabase **dedicado**, aplicar `supabase/migrations/0001_auxiliary_schema.sql`, verificar RLS/advisors | `@zzzRaxx` | **DONE** (2026-11-28) | Proyecto `kmolrjyufivitnbrwqyz`, migración `0001`, 4 tablas con RLS, `db lint` sin errores, advisors de performance sin issues y 2 WARN de plataforma por `rls_auto_enable()`. Service role key solo en `.env` local; smoke de API contra Supabase real → **17 passed, 0 failed** sin secretos en respuestas ni logs; datos de prueba eliminados. Detalle en `docs/supabase-setup.md` |
 | `PAS-04` | Smoke tests de API: `/api/health`, `/api/groups/:id/history`, `/api/invitations?wallet=`, `PUT /users/:wallet` | `@zzzRaxx` | MERGEADO (#14) | `src/smoke/apiSmoke.test.ts` verifica respuestas y ausencia de secretos en respuestas/logs; `pnpm --filter @pasanaku/api test` → **17 passed, 0 failed** |
 | `PAS-05` | Auditoría i18n español/inglés; español por defecto; claves faltantes | `@velizjhamil` | MERGEADO (#15) | `docs/i18n-audit.md` con esquema de flujo; 7 etiquetas `status.*` y 3 textos fijos corregidos; `t()` tipado como `TranslationKey`; `pnpm --filter @pasanaku/web test` → **6 passed, 0 failed** |
 | `PAS-06` | Estados de error de Wallet Adapter y banner “token de prueba, no USDC oficial” | `@velizjhamil` | MERGEADO (#16) | `docs/wallet-errors.md`: eventos del adapter mapeados a claves es/en sin exponer texto crudo; banner persistente `role="note"`; `pnpm --filter @pasanaku/web test` → **10 passed, 0 failed** |
-| `PAS-07` | Checklist manual de demo UAGRM en navegador con firmas visibles | `@velizjhamil` | MERGEADO (#17); ejecución pendiente | `docs/demo-flow.md` con 10 pasos, 11 firmas y 8 capturas en registro vacío; **no ejecutado**; requiere `PAS-01` para Devnet |
+| `PAS-07` | Checklist manual de demo UAGRM en navegador con firmas visibles | `@velizjhamil` | MERGEADO (#17); ejecución pendiente | `docs/demo-flow.md` con 10 pasos, 11 firmas y 8 capturas en registro vacío; firmas del script Devnet ya registradas; ejecución en navegador y capturas **pendientes** (`PAS-01` ya completo) |
 | `PAS-08` | PASANAKU AI (backend): parsear lenguaje natural con Groq, extraer configuración, validar reglas y preparar instrucciones **unsigned** | `@zzzRaxx` | MERGEADO (#7) | Verificado con `GROQ_API_KEY` real: acepta config válida, rechaza inválida, calcula pozo/rondas en backend y nunca firma ni expone la key. `GROQ_MODEL=openai/gpt-oss-120b` comprobado para esta cuenta |
 | `PAS-09` | PASANAKU Intelligence (backend): integrar Firecrawl (scrape/extract), normalizar acuerdo → JSON validado | `@zzzRaxx` | MERGEADO (#7); prueba real MERGEADA (#18) | `docs/firecrawl-real-source-review.md`: scrape real de artículo público (6.486 caracteres), endpoint → 422 por mint no configurado y extracción revisada con mint efímero en memoria. **No se creó grupo ni se firmó**; la propuesta requiere corrección humana |
 | `PAS-10` | UI de AI + Firecrawl: chat de configuración, vista previa/editable del JSON y confirmación explícita antes de firmar | `@velizjhamil` | MERGEADO (#8) | `typecheck`/`build` verificados en `main`; textos es/en, sin credenciales en frontend y firma nunca automática |

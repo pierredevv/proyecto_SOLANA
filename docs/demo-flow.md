@@ -63,18 +63,20 @@ el frontend; sin afirmación de verificación legal del documento externo.
 
 ## Checklist manual de ejecución (PAS-07)
 
-**Estado: PENDIENTE de ejecución en navegador.** No hay firmas ni capturas registradas en esta
-sección. El checklist se puede ensayar contra un validador local, pero las firmas de ensayo **no**
-sustituyen a las de Devnet y deben etiquetarse como locales.
+**Estado: PENDIENTE de ejecución en navegador.** El mismo flujo ya se ejecutó en Devnet con el
+script `pnpm demo:devnet` (2026-11-29, `PAS-01`); sus firmas reales están en el *Registro de firmas*
+etiquetadas como *script*. Las capturas del navegador siguen pendientes. El checklist se puede ensayar
+contra un validador local, pero las firmas de ensayo **no** sustituyen a las de Devnet y deben
+etiquetarse como locales.
 
 ### Precondiciones
 
 | Precondición | Estado verificado |
 |---|---|
 | Contrato compilado y 18 tests Anchor locales en verde | SÍ (`pnpm test:contract`) |
-| Programa desplegado en Devnet | NO — `PAS-01` bloqueado por fondeo del deployer |
-| Mint de prueba de 6 decimales creado | NO — `PASANAKU_TEST_MINT` vacío |
-| Tres wallets de prueba con SOL y tokens de prueba | NO |
+| Programa desplegado en Devnet | SÍ — `XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw` (`PAS-01`, ver `docs/deployment.md`) |
+| Mint de prueba de 6 decimales creado | SÍ — `4oLiZGnyYZ5UF4QyVYCcD3SkqYMPePhTErqA1bg6VmxL` (USDC Test (PASANAKU), **no es USDC oficial**) |
+| Tres wallets de prueba con SOL y tokens de prueba | SÍ — 0.5 SOL y 100 tokens de prueba cada una al crearlas (`pnpm devnet:setup`) |
 | Validador local disponible para ensayo | SÍ (usado en `PAS-12`, sin navegador) |
 | Banner “token de prueba, no USDC oficial” visible en todas las rutas | SÍ (PAS-06, verificado por test) |
 
@@ -114,19 +116,37 @@ Marca cada casilla solo cuando el paso haya terminado **y** la firma esté pegad
 
 Completar con la firma real copiada de la UI o de Explorer. **No pegar firmas de ensayo local aquí.**
 
+Firmas de Devnet producidas por `pnpm demo:devnet` el 2026-11-29 (programa
+`XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw`, mint `4oLiZGnyYZ5UF4QyVYCcD3SkqYMPePhTErqA1bg6VmxL`,
+group id `137130787`, PDA del grupo
+[`JAjFTQ1mHeHTt6wS5SBCWRzixLuUzTctXvjha8yrY3Cb`](https://explorer.solana.com/address/JAjFTQ1mHeHTt6wS5SBCWRzixLuUzTctXvjha8yrY3Cb?cluster=devnet)).
+Cada una devolvió `Finalized` con `solana confirm <firma> --url devnet`. El script verificó +30
+tokens por pago y el estado final `completed`. Una ejecución en navegador debe añadir sus propias firmas.
+
 | Paso | Operación | Firma (Explorer del cluster correcto) | Estado |
 |---|---|---|---|
-| 2 | `initialize_group` | PENDIENTE | No ejecutado |
-| 4a | `join_group` (Ana) | PENDIENTE | No ejecutado |
-| 4b | `join_group` (Carlos) | PENDIENTE | No ejecutado |
-| 4c | `join_group` (María) | PENDIENTE | No ejecutado |
-| 6 | `start_group` | PENDIENTE | No ejecutado |
-| 7a | `deposit` ronda 1 (Ana) | PENDIENTE | No ejecutado |
-| 7b | `deposit` ronda 1 (Carlos) | PENDIENTE | No ejecutado |
-| 7c | `deposit` ronda 1 (María) | PENDIENTE | No ejecutado |
-| 8a | `release_payout` ronda 1 | PENDIENTE | No ejecutado |
-| 8b | `release_payout` ronda 2 | PENDIENTE | No ejecutado |
-| 8c | `release_payout` ronda 3 | PENDIENTE | No ejecutado |
+| 2 | `initialize_group` | [`ZG64wSaL…H4DL`](https://explorer.solana.com/tx/ZG64wSaLX2gYgy9CJbUj7ic6MDvBURAnWtvh8ToZ7MfRxvLbjbxSaj9wd67BEE21T5xDZJxMNYKs9QFeWHiH4DL?cluster=devnet) | Finalized (script) |
+| 4a | `join_group` (Ana) | [`1NcHPrhB…AUrj`](https://explorer.solana.com/tx/1NcHPrhBJhPK5TCWtGP2onAfPQZp1qKHAu3PKcGq2QPFZJGc9WfZ1X7QoXUp33bbJB5MarQGW6XioLG8ibiAUrj?cluster=devnet) | Finalized (script) |
+| 4b | `join_group` (Carlos) | [`3yGRRjYA…nDZZ`](https://explorer.solana.com/tx/3yGRRjYAvhCti44EVnrYXhHVFb1uGCYjxe8tNqtacxncgsYuZhwgyvvtR8LniVwxxW6iLU2m3oSUbjCB9SUnnDZZ?cluster=devnet) | Finalized (script) |
+| 4c | `join_group` (María) | [`6Y6dMnfa…Ltrbs`](https://explorer.solana.com/tx/6Y6dMnfagQYftsK64kAVP6JUK29Dm7Cw291VwkQV1jGEkgbnT4fUbCFmk8Qe1Pzh2yJ4XdvhLtm17x2LUNXtrbs?cluster=devnet) | Finalized (script) |
+| 6 | `start_group` | [`4yXNr8oD…jzGX`](https://explorer.solana.com/tx/4yXNr8oDtKmBv9hXmXZGbuTkV8MUmZXFA24dAHT9r5yWjKFAde92GHPgSm9ZSXKfXEcxHcCezZeAHQAogqmGjzGX?cluster=devnet) | Finalized (script) |
+| 7a | `deposit` ronda 1 (Ana) | [`2MwqoERQ…E8w2`](https://explorer.solana.com/tx/2MwqoERQShaGM4ETR9zai2Fwdfy9vW78gtYKYPgNN6FXr7QFgM4FKkeLBFiVKxpLV4oZ4E77KatfWK4WvR6KE8w2?cluster=devnet) | Finalized (script) |
+| 7b | `deposit` ronda 1 (Carlos) | [`2SeHjT5t…VpHz7`](https://explorer.solana.com/tx/2SeHjT5toNx5i7vXgStkS9RpqVuLsXE9FpqHWrdD2e6etH7UuXWMTCN6pePFQJCMLeXoW2oULffdGDKzGkuVpHz7?cluster=devnet) | Finalized (script) |
+| 7c | `deposit` ronda 1 (María) | [`4QQ9jfaP…Q5EG`](https://explorer.solana.com/tx/4QQ9jfaPAQF6YNCEYjSvZ1kNQzX1kGqK2H11CpdLeSGiunL5uoPUWEcwZzqGdYz6LAPti4QV9EWueSqswBC9Q5EG?cluster=devnet) | Finalized (script) |
+| 8a | `release_payout` ronda 1 | [`2G7QBA42…Japq`](https://explorer.solana.com/tx/2G7QBA426grWncJbKkjfHtrZTBdHHD7eHa4XTRkAnKRkXkhrBp96sK7uh8qwGAsfksCZNEgKJGrmoXTNCBCqJapq?cluster=devnet) | Finalized (script) |
+| 8b | `release_payout` ronda 2 | [`oZ3FEAM9…jNDm`](https://explorer.solana.com/tx/oZ3FEAM9hwKytpRFcfrKm3N2gtZ8ro6fKuJwGzhJHrgGTxirAgMerntsQUGiarNAn92oBko281DYWTavaQ9jNDm?cluster=devnet) | Finalized (script) |
+| 8c | `release_payout` ronda 3 | [`3noQHvpm…iCcQT`](https://explorer.solana.com/tx/3noQHvpmxwj9wr5Rnsq9oopzvEhUVwSh9boSQ8ix9jTQqSZdFzyykZmSoxrZBTGFcXHamRTFF9KLr1ZPMEjiCcQT?cluster=devnet) | Finalized (script) |
+
+Firmas adicionales del mismo script (depósitos de las rondas 2 y 3):
+
+| Operación | Firma |
+|---|---|
+| `deposit` ronda 2 (Ana) | `3q1vVyQS3mWAekBJNkjUFaPBhbN3G6kjSAKLAornXMdT2mZS9U2AD4H9sDE8BEx6pKUqFej8ReV4ATjsh5YGSUTZ` |
+| `deposit` ronda 2 (Carlos) | `5A4ji43YcsyymAfrdtBn9s4MdQGnNA8T71rs8NQjAish1C3KYneHEv9uckqeZGWphY7PXQCJ6g81zs7dLnMhK3Pq` |
+| `deposit` ronda 2 (María) | `4W9sK1ZH81bXehs1Ljuig8F3PHUeGd7ZinrRk7ug8VJ7JynaYmU6ao5FokzRk3YUwaVJgJev9ZvVhVEHgYwNh31x` |
+| `deposit` ronda 3 (Ana) | `W4bm9RifPCzLvwC9WogGxkR9iZvhJaaPfHZLHPNeAxP7v2YvAGYeDhEUUPk6fRy6QbWpeSapReNBTr2FUebFcDv` |
+| `deposit` ronda 3 (Carlos) | `ohuPJNa7aKRrrt8q5Wuixtrns3sQUXJu958fxSz4o8Xk51qoaGKCyrQpqzeUQkWFqdNqfY3jr2CL4JDWQ9wJv6p` |
+| `deposit` ronda 3 (María) | `44wnQ4mzVMrfcmmfKt7Q61nhXyEPU4KzpEafSQGUWrU24ktPuQBi8eZ8zF7zs7mJ2vvYxCp9rS6w9F9bsGptmZ74` |
 
 ### Registro de capturas
 

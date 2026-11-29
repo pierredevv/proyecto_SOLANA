@@ -48,9 +48,10 @@ Record the resulting Program ID in `Anchor.toml`, `.env`, `VITE_SOLANA_PROGRAM_I
 - Explorer: `https://explorer.solana.com/address/<PROGRAM_ID>?cluster=devnet`
 - Execute the full UAGRM demo with `pnpm demo:devnet` and copy the payout signatures into the README.
 
-## Program ID (generated, deployment still pending verification)
+## Program ID (deployed to Devnet on 2026-11-29)
 
-`6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`
+`XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw` (regenerated 2026-11-28; replaces the earlier
+`6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5`, whose keypair is no longer available).
 
 The keypair is at `target/deploy/pasanaku_protocol-keypair.json` and is **not** committed.
 `anchor keys sync` already wrote this ID into `lib.rs`, `Anchor.toml` and `.env.example`.
@@ -97,9 +98,38 @@ versiones fijadas.
 5. `pnpm demo:devnet` → pegar las 11 firmas reales en el registro de `docs/demo-flow.md` (PAS-07).
 6. Actualizar esta sección con mint, grupo, firmas y enlaces de Explorer. Solo entonces PAS-01 pasa a DONE.
 
-Pendiente: deploy y demo en Devnet. El deployer `DXD5ZPYtNZfYBqzgwWwxdwHWQdfJUKwShgYBH9Jjb9zu`
-tiene 0 SOL y el faucet de Devnet devolvió rate limit. No hay firmas de rede confirmadas ni mint de
-prueba creado.
+### Resultado Devnet (2026-11-29, `PAS-01` DONE)
 
-Fill the deployment result and transaction signatures only after the steps above were actually
-executed. Do not claim deployment or confirmed transactions before verifying them on Devnet.
+Ejecutado por @velizjhamil desde WSL Ubuntu (solana-cli 4.4.2, anchor-cli 0.32.3, rustc 1.100.1).
+El keypair del programa anterior (`6QyEi…`) no estaba disponible, así que se generó uno nuevo en
+`target/deploy/` (fuera de git) y se aplicó `anchor keys sync`.
+
+| Dato | Valor verificado |
+|---|---|
+| Program ID | `XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw` |
+| Upgrade authority / deployer | `5be7h7BQH5DXzTf18FezcXBnhUgM3PAzrabL1AXFZ3Hn` |
+| ProgramData | `5tbYmCnbXCRjKB7o1XuFDFUT9mu9u8JPsvx5eybfWVGD` (382640 bytes, 1.94469004 SOL de rent) |
+| Slot del deploy | `527469738` |
+| IDL account | `EP8jQTSje6cCgnER4DSZkNS6ZLtgoHhx9CoQtuzZDoML` |
+| Mint de prueba (USDC Test (PASANAKU), **no es USDC oficial**) | `4oLiZGnyYZ5UF4QyVYCcD3SkqYMPePhTErqA1bg6VmxL` |
+| Ana / Carlos / María | `7FHbcgPwVBCFPE4JdpcWUWDBKUT9H3NQ9mjWA7yRY5xD` / `HfAN6xCgsjwQBm5raqkuY7g7xHWdy2X8afACLbyFmrCw` / `4pDo4xWathk4ApfRTtai1x4zcnigLFLB7ksHrq2WWLVa` |
+| Grupo de demo | id `137130787`, PDA `JAjFTQ1mHeHTt6wS5SBCWRzixLuUzTctXvjha8yrY3Cb`, estado final `completed` |
+
+Comandos ejecutados:
+
+1. Balance inicial del deployer: 5.08 SOL.
+2. `PASANAKU_WALLET_FUNDING_SOL=0.5 pnpm devnet:setup` (0.5 SOL por wallet en lugar de 1, para que
+   el deploy de ~1.95 SOL entrara en el presupuesto). Deployer después: 3.57441288 SOL.
+3. `pnpm anchor:build && pnpm idl:sync && anchor deploy --provider.cluster devnet` → `Deploy success`.
+4. `solana program show XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw --url devnet` → owner
+   `BPFLoaderUpgradeab1e11111111111111111111111`, authority `5be7h7…`. Deployer después: 1.59224492 SOL.
+5. `node scripts/devnet/demo.mjs` con `SOLANA_PROGRAM_ID` y `PASANAKU_TEST_MINT` exportados (equivale a
+   `pnpm demo:devnet`) → 17 firmas, +30 tokens verificados en cada pago. Las 17 devolvieron
+   `Finalized` con `solana confirm`. Las firmas están en `docs/demo-flow.md`.
+
+Explorer:
+
+- Programa: https://explorer.solana.com/address/XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw?cluster=devnet
+- Grupo: https://explorer.solana.com/address/JAjFTQ1mHeHTt6wS5SBCWRzixLuUzTctXvjha8yrY3Cb?cluster=devnet
+
+Pendiente: ejecución en navegador con capturas (`PAS-07`).
