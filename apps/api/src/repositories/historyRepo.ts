@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "../config/supabase.js";
+import { memoryEvents, useMemoryStore } from "./memoryStore.js";
 
 export type EventIndexRow = {
   signature: string;
@@ -11,6 +12,7 @@ export type EventIndexRow = {
 };
 
 export async function listEventsByGroupPda(groupPda: string, limit = 200): Promise<EventIndexRow[]> {
+  if (useMemoryStore()) return memoryEvents.byGroupPda(groupPda, limit);
   const { data, error } = await getSupabaseAdmin()
     .from("event_index")
     .select("signature, group_pda, event_name, slot, block_time, payload, created_at")
@@ -23,6 +25,7 @@ export async function listEventsByGroupPda(groupPda: string, limit = 200): Promi
 }
 
 export async function listEventsByWallet(wallet: string, limit = 100): Promise<EventIndexRow[]> {
+  if (useMemoryStore()) return memoryEvents.byWallet(wallet, limit);
   const columns = "signature, group_pda, event_name, slot, block_time, payload, created_at";
   const [asMember, asContributor] = await Promise.all([
     getSupabaseAdmin()
@@ -55,6 +58,17 @@ export async function upsertEventIndex(row: {
   block_time?: number | string | null;
   payload: Record<string, unknown>;
 }) {
+  if (useMemoryStore()) {
+    memoryEvents.upsert({
+      signature: row.signature,
+      group_pda: row.group_pda ?? null,
+      event_name: row.event_name,
+      slot: row.slot,
+      block_time: row.block_time ?? null,
+      payload: row.payload,
+    });
+    return;
+  }
   const { error } = await getSupabaseAdmin()
     .from("event_index")
     .upsert(

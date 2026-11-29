@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "../config/supabase.js";
+import { memoryInvitations, useMemoryStore } from "./memoryStore.js";
 
 export type InvitationRow = {
   code: string;
@@ -17,6 +18,16 @@ export async function createInvitation(input: {
   expires_at?: string | null;
   max_uses?: number;
 }) {
+  if (useMemoryStore()) {
+    return memoryInvitations.create({
+      code: input.code,
+      group_pda: input.group_pda,
+      created_by: input.created_by,
+      expires_at: input.expires_at ?? null,
+      max_uses: input.max_uses ?? 1,
+      uses: 0,
+    });
+  }
   const { data, error } = await getSupabaseAdmin()
     .from("invitations")
     .insert({
@@ -35,6 +46,7 @@ export async function createInvitation(input: {
 }
 
 export async function getInvitationByCode(code: string) {
+  if (useMemoryStore()) return memoryInvitations.byCode(code);
   const { data, error } = await getSupabaseAdmin()
     .from("invitations")
     .select("code, group_pda, created_by, expires_at, max_uses, uses, created_at")
@@ -46,6 +58,7 @@ export async function getInvitationByCode(code: string) {
 }
 
 export async function listInvitationsByWallet(wallet: string): Promise<InvitationRow[]> {
+  if (useMemoryStore()) return memoryInvitations.byWallet(wallet);
   const { data, error } = await getSupabaseAdmin()
     .from("invitations")
     .select("code, group_pda, created_by, expires_at, max_uses, uses, created_at")

@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "../config/supabase.js";
+import { memoryGroups, useMemoryStore } from "./memoryStore.js";
 
 export type GroupMetadataRow = {
   group_pda: string;
@@ -12,6 +13,7 @@ export type GroupMetadataRow = {
 };
 
 export async function listGroupMetadata(limit = 50, offset = 0): Promise<GroupMetadataRow[]> {
+  if (useMemoryStore()) return memoryGroups.list(limit, offset);
   const { data, error } = await getSupabaseAdmin()
     .from("group_metadata")
     .select("group_pda, group_id, creator_wallet, name, description, frequency, created_at, updated_at")
@@ -23,6 +25,7 @@ export async function listGroupMetadata(limit = 50, offset = 0): Promise<GroupMe
 }
 
 export async function getGroupMetadataByPda(groupPda: string): Promise<GroupMetadataRow | null> {
+  if (useMemoryStore()) return memoryGroups.byPda(groupPda);
   const { data, error } = await getSupabaseAdmin()
     .from("group_metadata")
     .select("group_pda, group_id, creator_wallet, name, description, frequency, created_at, updated_at")
@@ -36,6 +39,7 @@ export async function getGroupMetadataByPda(groupPda: string): Promise<GroupMeta
 export async function getGroupMetadataByGroupId(groupId: number | string): Promise<GroupMetadataRow | null> {
   const gid = typeof groupId === "string" ? Number(groupId) : groupId;
   if (!Number.isFinite(gid)) return null;
+  if (useMemoryStore()) return memoryGroups.byGroupId(gid);
   const { data, error } = await getSupabaseAdmin()
     .from("group_metadata")
     .select("group_pda, group_id, creator_wallet, name, description, frequency, created_at, updated_at")

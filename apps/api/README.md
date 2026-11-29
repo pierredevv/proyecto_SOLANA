@@ -23,7 +23,7 @@ Respuesta (campos principales):
     "signature": null,
     "lastGroupTransactionSignature": "..."
   },
-  "programId": "6QyEiW1DNJTdySV1XKoJPcc4QAYb1UkktCH9coPR6Qi5",
+  "programId": "XuxrrQPG9KrwEkqux3KoR3saeQKEqHo5e9UkAron1Vw",
   "group": { "address": "...", "status": "Active", "currentRound": 1 },
   "round": { "beneficiary": "...", "contributionsCount": 0 },
   "members": [],
@@ -51,3 +51,25 @@ Los smoke tests (`src/smoke/apiSmoke.test.ts`) levantan la app en un puerto efí
 `PUT /api/users/:wallet`. Comprueban códigos de respuesta y que ni las respuestas ni los logs de
 `requestLogger`/`errorHandler` contienen credenciales del servidor. Con Supabase omitido, las rutas
 auxiliares responden `503 SUPABASE_NOT_CONFIGURED`; los parámetros inválidos responden `400`.
+
+`src/smoke/memoryStore.test.ts` cubre el modo `PASANAKU_DB=memory` descrito abajo.
+
+## Almacén auxiliar en memoria (solo desarrollo local)
+
+Sin un proyecto de Supabase disponible, la API puede guardar perfiles, invitaciones, índice de
+grupos e índice de eventos en memoria:
+
+```bash
+PASANAKU_DB=memory pnpm --filter @pasanaku/api dev
+```
+
+```powershell
+$env:PASANAKU_DB = "memory"; node --import tsx src/index.ts   # desde apps/api
+```
+
+- `PASANAKU_DB` acepta `supabase` (valor por defecto) o `memory`.
+- Los datos viven en el proceso y se pierden al reiniciar la API. No se comparten entre máquinas.
+- Mantiene los mismos contratos HTTP que Supabase (por ejemplo, perfil inexistente → `404`), pero no
+  ejerce las políticas RLS de `supabase/migrations/0001_auxiliary_schema.sql`.
+- La API se niega a arrancar con `PASANAKU_DB=memory` y `NODE_ENV=production`.
+- Ningún dato auxiliar es estado financiero: la blockchain sigue siendo la única fuente de verdad.
